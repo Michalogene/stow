@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check-and-test:
+    name: Build, Clippy & Test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Build release binary (x86_64)
+        run: cargo build --release --target x86_64-pc-windows-msvc -p stow-app
+
+      - name: Smoke test CLI (x86_64)
+        shell: pwsh
+        run: |
+          (& target/x86_64-pc-windows-msvc/release/stow.exe --version | Out-String).Trim()
+          (& target/x86_64-pc-windows-msvc/release/stow.exe --help | Out-String).Trim()
+
+      - name: Verify ARM64 cross-compilation (aarch64)
+        run: cargo build --release --target aarch64-pc-windows-msvc -p stow-app
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stow-windows-binaries
+          path: |
+            target/x86_64-pc-windows-msvc/release/stow.exe
+            target/aarch64-pc-windows-msvc/release/stow.exe

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Michalogene.Stow
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Michalogene
+PublisherUrl: https://github.com/Michalogene
+PublisherSupportUrl: https://github.com/Michalogene/stow/issues
+PackageName: Stow
+PackageUrl: https://github.com/Michalogene/stow
+License: MIT
+LicenseUrl: https://github.com/Michalogene/stow/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Stow Contributors
+ShortDescription: Ultra-lightweight native floating Drag-and-Drop Shelf for Windows 11 written in pure Rust.
+Description: >-
+  Stow is a 100% local, offline floating Drag-and-Drop Shelf for Windows 11 and 10
+  built with Rust, Direct2D, DirectWrite, and DWM Acrylic. Shake your mouse while
+  dragging or press a global shortcut to stage files, folders, screenshots, or text
+  without stealing window focus, then drag them back out or run local quick actions
+  (ZIP, WebP, lossless EXIF strip, PDF merge, clipboard copy).
+Moniker: stow
+Tags:
+  - drag-and-drop
+  - shelf
+  - productivity
+  - utility
+  - windows-11
+  - rust
+  - offline
+ReleaseNotesUrl: https://github.com/Michalogene/stow/releases/tag/v0.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

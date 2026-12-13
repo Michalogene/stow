@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-publish:
+    name: Build & Publish Windows Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify formatting, lints & tests
+        shell: pwsh
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+
+      - name: Build optimized Windows x64 release binary
+        shell: pwsh
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc -p stow-app
+          (& target/x86_64-pc-windows-msvc/release/stow.exe --version | Out-String).Trim()
+          (& target/x86_64-pc-windows-msvc/release/stow.exe --help | Out-String).Trim()
+
+      - name: Build optimized Windows ARM64 release binary
+        shell: pwsh
+        run: |
+          cargo build --release --target aarch64-pc-windows-msvc -p stow-app
+
+      - name: Package portable release archives & SHA256SUMS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "v0.1.0-dev" }
+          $dist = "dist"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+
+          # 1. Standalone x64 binary + portable x64 zip
+          $x64Exe = "target/x86_64-pc-windows-msvc/release/stow.exe"
+          $x64Bundle = "$dist/stow-$tag-windows-x86_64"
+          New-Item -ItemType Directory -Force -Path $x64Bundle | Out-Null
+          Copy-Item $x64Exe "$dist/stow.exe"
+          Copy-Item $x64Exe "$x64Bundle/stow.exe"
+          Copy-Item "README.md" "$x64Bundle/README.md"
+          Copy-Item "LICENSE" "$x64Bundle/LICENSE"
+          $x64Zip = "$dist/stow-$tag-windows-x86_64.zip"
+          Compress-Archive -Path "$x64Bundle/*" -DestinationPath $x64Zip -Force
+
+          $releaseFiles = @("$dist/stow.exe", $x64Zip)
+
+          # 2. Portable ARM64 zip
+          $arm64Exe = "target/aarch64-pc-windows-msvc/release/stow.exe"
+          if (Test-Path $arm64Exe) {
+            $arm64Bundle = "$dist/stow-$tag-windows-aarch64"
+            New-Item -ItemType Directory -Force -Path $arm64Bundle | Out-Null
+            Copy-Item $arm64Exe "$arm64Bundle/stow.exe"
+            Copy-Item "README.md" "$arm64Bundle/README.md"
+            Copy-Item "LICENSE" "$arm64Bundle/LICENSE"
+            $arm64Zip = "$dist/stow-$tag-windows-aarch64.zip"
+            Compress-Archive -Path "$arm64Bundle/*" -DestinationPath $arm64Zip -Force
+            $releaseFiles += $arm64Zip
+          }
+
+          # 3. Generate SHA256SUMS.txt covering every published artifact
+          $hashes = $releaseFiles | ForEach-Object {
+            $h = Get-FileHash $_ -Algorithm SHA256
+            "$($h.Hash.ToLowerInvariant())  $(Split-Path -Leaf $h.Path)"
+          }
+          $hashes | Out-File -FilePath "$dist/SHA256SUMS.txt" -Encoding ascii
+
+          Get-ChildItem $dist -File | Format-Table Name, Length -AutoSize
+          Get-Content "$dist/SHA256SUMS.txt"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/stow.exe
+            dist/stow-*-windows-x86_64.zip
+            dist/stow-*-windows-aarch64.zip
+            dist/SHA256SUMS.txt
