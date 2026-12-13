@@ -13,9 +13,9 @@ NestedInstallerFiles:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-x86_64.zip
-    InstallerSha256: <SHA256_WINDOWS_X86_64_ZIP>
+    InstallerSha256: 98A5B3E40C316B95F4E3195561C77DB9603C2EB5E52B8DA1E368DB300B1CBAFC
   - Architecture: arm64
     InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-aarch64.zip
-    InstallerSha256: <SHA256_WINDOWS_AARCH64_ZIP>
+    InstallerSha256: 7F3B9C926380553D77F047B401A3137F8019CEB17FF435B572679F4C78C0B8E5
 ManifestType: installer
 ManifestVersion: 1.6.0

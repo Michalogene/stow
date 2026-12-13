@@ -6,11 +6,11 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-x86_64.zip",
-            "hash": "<SHA256_WINDOWS_X86_64_ZIP>"
+            "hash": "98a5b3e40c316b95f4e3195561c77db9603c2eb5e52b8da1e368db300b1cbafc"
         },
         "arm64": {
             "url": "https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-aarch64.zip",
-            "hash": "<SHA256_WINDOWS_AARCH64_ZIP>"
+            "hash": "7f3b9c926380553d77f047b401a3137f8019ceb17ff435b572679f4c78c0b8e5"
         }
     },
     "bin": "stow.exe",
