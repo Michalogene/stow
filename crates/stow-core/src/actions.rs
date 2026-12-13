@@ -5,6 +5,10 @@ use crate::model::{ItemKind, ShelfItem};
 pub enum QuickAction {
     /// Compress all file/folder items into a single `.zip` archive.
     CompressZip,
+    /// Compress / optimize image items to smaller JPEG files.
+    CompressImages,
+    /// Convert 1 or more image items into a single multi-page PDF document.
+    ImagesToPdf,
     /// Batch convert image items to WebP format.
     ConvertToWebp,
     /// Strip EXIF / GPS / XMP metadata from image items.
@@ -19,6 +23,8 @@ impl QuickAction {
     pub fn label(self) -> &'static str {
         match self {
             Self::CompressZip => "Compress to ZIP",
+            Self::CompressImages => "Compress images",
+            Self::ImagesToPdf => "Images to PDF",
             Self::ConvertToWebp => "Convert to WebP",
             Self::StripExif => "Strip EXIF",
             Self::MergePdfs => "Merge PDFs",
@@ -42,6 +48,8 @@ pub fn available_actions(items: &[ShelfItem]) -> Vec<QuickAction> {
         actions.push(QuickAction::CompressZip);
     }
     if image_count >= 1 {
+        actions.push(QuickAction::CompressImages);
+        actions.push(QuickAction::ImagesToPdf);
         actions.push(QuickAction::ConvertToWebp);
         actions.push(QuickAction::StripExif);
     }
@@ -88,10 +96,12 @@ mod tests {
     }
 
     #[test]
-    fn images_enable_webp_and_exif() {
+    fn images_enable_compress_pdf_webp_and_exif() {
         let mut shelf = ShelfState::new();
         shelf.add_path(PathBuf::from("cat.png"), false);
         let actions = available_actions(shelf.items());
+        assert!(actions.contains(&QuickAction::CompressImages));
+        assert!(actions.contains(&QuickAction::ImagesToPdf));
         assert!(actions.contains(&QuickAction::ConvertToWebp));
         assert!(actions.contains(&QuickAction::StripExif));
         assert!(actions.contains(&QuickAction::CompressZip));

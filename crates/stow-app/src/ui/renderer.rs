@@ -565,6 +565,11 @@ impl D2dRenderer {
                 }
             }
 
+            // 5b. Clear hover tooltip for header icon buttons
+            if !frame.drag_hover {
+                self.draw_header_tooltip(rt, brush, frame, &palette);
+            }
+
             // 6. Crisp 1 DIP capsule hairline border (or 2 DIP accent halo on DragOver)
             let border_color = if frame.drag_hover {
                 palette.border_drag_hover
@@ -2101,6 +2106,98 @@ impl D2dRenderer {
                         stroke,
                     );
                 }
+                QuickAction::CompressImages => {
+                    // Two inward-pointing compression arrows (><)
+                    rt.DrawLine(
+                        D2D_POINT_2F { x: cx - 5.0, y: cy },
+                        D2D_POINT_2F { x: cx - 1.2, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx - 3.0,
+                            y: cy - 2.0,
+                        },
+                        D2D_POINT_2F { x: cx - 1.0, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx - 3.0,
+                            y: cy + 2.0,
+                        },
+                        D2D_POINT_2F { x: cx - 1.0, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F { x: cx + 5.0, y: cy },
+                        D2D_POINT_2F { x: cx + 1.2, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx + 3.0,
+                            y: cy - 2.0,
+                        },
+                        D2D_POINT_2F { x: cx + 1.0, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx + 3.0,
+                            y: cy + 2.0,
+                        },
+                        D2D_POINT_2F { x: cx + 1.0, y: cy },
+                        brush,
+                        1.25,
+                        stroke,
+                    );
+                }
+                QuickAction::ImagesToPdf => {
+                    // Crisp document page icon
+                    rt.DrawRoundedRectangle(
+                        &rounded(RectF::new(cx - 3.8, cy - 4.6, cx + 3.8, cy + 4.6), 1.3),
+                        brush,
+                        1.2,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx - 1.8,
+                            y: cy - 1.2,
+                        },
+                        D2D_POINT_2F {
+                            x: cx + 1.8,
+                            y: cy - 1.2,
+                        },
+                        brush,
+                        1.1,
+                        stroke,
+                    );
+                    rt.DrawLine(
+                        D2D_POINT_2F {
+                            x: cx - 1.8,
+                            y: cy + 1.5,
+                        },
+                        D2D_POINT_2F {
+                            x: cx + 1.2,
+                            y: cy + 1.5,
+                        },
+                        brush,
+                        1.1,
+                        stroke,
+                    );
+                }
                 QuickAction::ConvertToWebp => {
                     rt.DrawRoundedRectangle(
                         &rounded(RectF::new(cx - 4.8, cy - 4.0, cx + 4.8, cy + 4.0), 1.5),
@@ -2311,6 +2408,80 @@ impl D2dRenderer {
     }
 
     // SAFETY: Caller invokes within an active STA Direct2D/DirectWrite frame with valid COM interfaces.
+    unsafe fn draw_header_tooltip(
+        &mut self,
+        rt: &ID2D1HwndRenderTarget,
+        brush: &ID2D1SolidColorBrush,
+        frame: &RenderFrame<'_>,
+        palette: &UiPalette,
+    ) {
+        let layout = frame.layout;
+        let s = frame.strings;
+        let (anchor, text) = match frame.hovered {
+            HitZone::PasteButton => match layout.paste_btn {
+                Some(rc) => (rc, s.tip_paste),
+                None => return,
+            },
+            HitZone::PinButton => match layout.pin_btn {
+                Some(rc) => (rc, if frame.pinned { s.tip_unpin } else { s.tip_pin }),
+                None => return,
+            },
+            HitZone::SettingsButton => (
+                layout.settings_btn,
+                if layout.view == ViewMode::Settings {
+                    s.tip_back
+                } else {
+                    s.tip_settings
+                },
+            ),
+            HitZone::HideButton => (layout.hide_btn, s.tip_hide),
+            HitZone::ClearButton => match layout.clear_btn {
+                Some(rc) => (rc, s.tip_clear),
+                None => return,
+            },
+            _ => return,
+        };
+
+        // Estimate pill width from character count with comfortable padding.
+        let est_w = ((text.chars().count() as f32) * 6.2 + 18.0).clamp(64.0, layout.width - 20.0);
+        let tip_h = 22.0;
+        let anchor_cx = (anchor.left + anchor.right) * 0.5;
+        let left = (anchor_cx - est_w * 0.5).clamp(10.0, (layout.width - 10.0 - est_w).max(10.0));
+        let top = layout.header_rect.bottom + 4.0;
+        let tip_rc = RectF::new(left, top, left + est_w, top + tip_h);
+
+        let bg = D2D1_COLOR_F {
+            r: 0.08,
+            g: 0.09,
+            b: 0.13,
+            a: 0.96,
+        };
+        let border = D2D1_COLOR_F {
+            r: 1.0,
+            g: 1.0,
+            b: 1.0,
+            a: 0.22,
+        };
+        let fg = D2D1_COLOR_F {
+            r: 0.96,
+            g: 0.97,
+            b: 0.99,
+            a: 1.0,
+        };
+        let _ = palette;
+        let fmt = self.styles.badge_center.clone();
+
+        // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
+        unsafe {
+            set_color(brush, bg);
+            rt.FillRoundedRectangle(&rounded(tip_rc, 6.0), brush);
+            set_color(brush, border);
+            rt.DrawRoundedRectangle(&rounded(tip_rc.inset(0.5, 0.5), 5.5), brush, 1.0, None);
+            self.draw_text_cached(rt, brush, text, &fmt, tip_rc, fg);
+        }
+    }
+
+    // SAFETY: Caller invokes within an active STA Direct2D/DirectWrite frame with valid COM interfaces.
     unsafe fn draw_gear_icon(
         &self,
         rt: &ID2D1HwndRenderTarget,
@@ -2320,35 +2491,37 @@ impl D2dRenderer {
     ) {
         let cx = (rc.left + rc.right) * 0.5;
         let cy = (rc.top + rc.bottom) * 0.5;
-        let stroke = self.round_stroke.as_ref();
+        // Mechanical cogwheel: thick solid ring + 8 stubby connected teeth + clear axle hole.
         // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
         unsafe {
             set_color(brush, color);
+            // Outer gear body ring (leaves a crisp hollow center hole)
             rt.DrawEllipse(
                 &D2D1_ELLIPSE {
                     point: D2D_POINT_2F { x: cx, y: cy },
-                    radiusX: 3.3,
-                    radiusY: 3.3,
+                    radiusX: 3.6,
+                    radiusY: 3.6,
                 },
                 brush,
-                1.35,
-                stroke,
+                2.0,
+                None,
             );
+            // 8 chunky cog teeth directly attached to the ring (no detached sun rays)
             for i in 0..8 {
                 let angle = (i as f32) * std::f32::consts::FRAC_PI_4;
                 let (s, c) = angle.sin_cos();
                 rt.DrawLine(
                     D2D_POINT_2F {
-                        x: cx + c * 4.5,
-                        y: cy + s * 4.5,
+                        x: cx + c * 4.2,
+                        y: cy + s * 4.2,
                     },
                     D2D_POINT_2F {
-                        x: cx + c * 6.0,
-                        y: cy + s * 6.0,
+                        x: cx + c * 6.1,
+                        y: cy + s * 6.1,
                     },
                     brush,
-                    1.45,
-                    stroke,
+                    2.15,
+                    None,
                 );
             }
         }

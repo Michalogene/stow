@@ -61,9 +61,18 @@ pub struct Strings {
     pub startup_failed_note: &'static str,
     pub open_failed_note: &'static str,
     pub action_zip: &'static str,
+    pub action_compress: &'static str,
+    pub action_to_pdf: &'static str,
     pub action_webp: &'static str,
     pub action_exif: &'static str,
     pub action_merge_pdf: &'static str,
+    pub tip_paste: &'static str,
+    pub tip_pin: &'static str,
+    pub tip_unpin: &'static str,
+    pub tip_settings: &'static str,
+    pub tip_back: &'static str,
+    pub tip_hide: &'static str,
+    pub tip_clear: &'static str,
 }
 
 impl Strings {
@@ -78,6 +87,8 @@ impl Strings {
     pub fn short_action(&self, action: QuickAction) -> &'static str {
         match action {
             QuickAction::CompressZip => self.action_zip,
+            QuickAction::CompressImages => self.action_compress,
+            QuickAction::ImagesToPdf => self.action_to_pdf,
             QuickAction::ConvertToWebp => self.action_webp,
             QuickAction::StripExif => self.action_exif,
             QuickAction::MergePdfs => self.action_merge_pdf,
@@ -141,9 +152,18 @@ pub const EN: Strings = Strings {
     startup_failed_note: "Startup registry update failed",
     open_failed_note: "Unable to open item",
     action_zip: "ZIP",
+    action_compress: "Compress",
+    action_to_pdf: "→ PDF",
     action_webp: "WebP",
     action_exif: "Strip EXIF",
     action_merge_pdf: "Merge PDF",
+    tip_paste: "Paste from clipboard",
+    tip_pin: "Pin capsule on top",
+    tip_unpin: "Unpin capsule",
+    tip_settings: "Settings",
+    tip_back: "Back to shelf",
+    tip_hide: "Hide to tray",
+    tip_clear: "Clear shelf",
 };
 
 pub const FR: Strings = Strings {
@@ -201,9 +221,18 @@ pub const FR: Strings = Strings {
     startup_failed_note: "Échec de mise à jour du démarrage",
     open_failed_note: "Impossible d'ouvrir l'élément",
     action_zip: "ZIP",
+    action_compress: "Compresser",
+    action_to_pdf: "→ PDF",
     action_webp: "WebP",
     action_exif: "Sans EXIF",
     action_merge_pdf: "Fusion PDF",
+    tip_paste: "Coller du presse-papiers",
+    tip_pin: "Épingler au premier plan",
+    tip_unpin: "Désépingler la capsule",
+    tip_settings: "Paramètres",
+    tip_back: "Retour à l'étagère",
+    tip_hide: "Masquer dans le tray",
+    tip_clear: "Vider l'étagère",
 };
 
 /// Resolves the active localized string table from user preference + OS locale.

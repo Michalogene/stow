@@ -13,8 +13,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
+use stow_actions::compress_action::compress_images;
 use stow_actions::exif_action::strip_metadata_batch;
-use stow_actions::pdf_action::merge_pdfs;
+use stow_actions::pdf_action::{images_to_pdf, merge_pdfs};
 use stow_actions::webp_action::convert_images_to_webp;
 use stow_actions::worker::{ActionEvent, ActionWorker};
 use stow_actions::zip_action::compress_to_zip;
@@ -417,4 +418,47 @@ fn action_worker_executes_jobs_asynchronously_and_notifies_ui() {
         &events[3],
         ActionEvent::Failed { id, action: QuickAction::MergePdfs, .. } if *id == fail_job
     ));
+}
+
+#[test]
+fn compress_images_produces_decodable_jpegs_and_handles_alpha() {
+    let ws = TempWorkspace::new_system().unwrap();
+    let src_dir = ws.session_dir().join("src");
+    let out_dir = ws.session_dir().join("out");
+    std::fs::create_dir_all(&src_dir).unwrap();
+
+    let png_path = src_dir.join("screenshot.png");
+    make_rgba_image(64, 48)
+        .save_with_format(&png_path, ImageFormat::Png)
+        .unwrap();
+
+    let outputs = compress_images(&[png_path], &out_dir).expect("compress_images succeeds");
+    assert_eq!(outputs.len(), 1);
+    assert_eq!(outputs[0].extension().and_then(|e| e.to_str()), Some("jpg"));
+
+    let decoded = image::open(&outputs[0]).expect("compressed JPEG decodes cleanly");
+    assert_eq!((decoded.width(), decoded.height()), (64, 48));
+}
+
+#[test]
+fn images_to_pdf_combines_multiple_images_into_valid_multipage_pdf() {
+    let ws = TempWorkspace::new_system().unwrap();
+    let src_dir = ws.session_dir().join("src");
+    let out_dir = ws.session_dir().join("out");
+    std::fs::create_dir_all(&src_dir).unwrap();
+
+    let img1 = src_dir.join("page1.png");
+    let img2 = src_dir.join("page2.bmp");
+    make_rgba_image(80, 60)
+        .save_with_format(&img1, ImageFormat::Png)
+        .unwrap();
+    make_rgb_image(40, 90)
+        .save_with_format(&img2, ImageFormat::Bmp)
+        .unwrap();
+
+    let pdf_path = images_to_pdf(&[img1, img2], &out_dir).expect("images_to_pdf succeeds");
+    assert_eq!(pdf_path.extension().and_then(|e| e.to_str()), Some("pdf"));
+
+    let loaded = Document::load(&pdf_path).expect("generated PDF parses cleanly with lopdf");
+    assert_eq!(loaded.get_pages().len(), 2);
 }

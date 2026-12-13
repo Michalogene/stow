@@ -1,6 +1,8 @@
-//! Platform-agnostic local quick actions (ZIP compression, WebP conversion,
-//! lossless EXIF stripping, PDF merging) and background job execution.
+//! Platform-agnostic local quick actions (ZIP compression, image compression,
+//! Images-to-PDF, WebP conversion, lossless EXIF stripping, PDF merging) and
+//! background job execution.
 
+pub mod compress_action;
 pub mod exif_action;
 pub mod pdf_action;
 pub mod webp_action;

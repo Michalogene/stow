@@ -4,6 +4,17 @@ All notable changes to **Stow** are documented in this file.
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-13
+
+### Added
+- **Images → PDF Quick Action:** Convert one or more staged images (screenshots, photos, scans) directly into a clean multi-page PDF (`images_to_pdf`) offline.
+- **Compress Images Quick Action:** One-click local image compression and smart downscaling (up to 2048 px, JPEG Q80) to shrink large screenshots and photos before sharing.
+- **Header Hover Tooltips (FR / EN):** Clear floating tooltips on hover for every header icon button (Paste from clipboard, Pin/Unpin, Settings/Back, Hide to tray, Clear shelf).
+
+### Improved
+- **Settings Gear Icon:** Redesigned the Settings icon as a crisp mechanical cogwheel with connected teeth so it is immediately recognizable.
+- **Balanced 2-Row Quick Action Bar:** Contextual action pills automatically wrap into two balanced rows when more than 3 actions are available, keeping every label legible in both French and English.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
@@ -19,4 +30,5 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - **Ultra-Low Footprint:** ~1.95 MB single binary, zero per-frame Direct2D brush allocations, 0% idle CPU, and ~0.42 MB RAM when hidden in the System Tray via automatic GPU swapchain/texture release and working-set trimming.
 - **Distribution & Packaging:** GitHub Actions CI & Release workflows (x64 + ARM64 portable archives + `SHA256SUMS.txt`) and ready-to-use Winget & Scoop manifest templates under `packaging/`.
 
+[0.1.1]: https://github.com/Michalogene/stow/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Michalogene/stow/releases/tag/v0.1.0

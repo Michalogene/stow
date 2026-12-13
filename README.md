@@ -60,7 +60,7 @@ Ready-to-submit manifest templates for **Winget** and **Scoop** are included in 
 - **Non-Blocking Shake-to-Summon:** Asynchronous Raw Input (`RIDEV_INPUTSINK`) with calibrated **Gentle / Balanced / Strict** sensitivity presets, Precision Touchpad support, zero `WH_MOUSE_LL` hook stutter, and automatic suppression during fullscreen or borderless games.
 - **Free Global Shortcut Recorder:** Record any custom global key combination live inside Settings (plus 1-click preset cycling if a shortcut conflicts with another app).
 - **Asynchronous Native Thumbnails & Smooth Scrolling:** Off-thread **WIC** (`IWICImagingFactory`) decoding for images and **Shell** previews/icons (`IShellItemImageFactory` + `SHGetFileInfoW`) in a bounded 64-entry LRU cache, with smooth scroll-wheel navigation for large stacks.
-- **Contextual Offline Quick Actions:** Compress to `.zip`, batch convert images to WebP, losslessly strip EXIF/GPS/XMP metadata, merge PDFs, and copy paths/text — all on a dedicated background thread with a smooth progress bar.
+- **Contextual Offline Quick Actions:** Compress to `.zip`, compress/optimize images, convert images to a multi-page **PDF**, batch convert to WebP, losslessly strip EXIF/GPS/XMP metadata, merge PDFs, and copy paths/text — all on a dedicated background thread with a smooth progress bar.
 - **Bilingual UI (FR / EN):** Automatic English/French detection from your Windows UI language, with instant live switching in Settings.
 - **Ultra-Lean Footprint:** ~1.95 MB single binary, zero per-frame Direct2D brush allocations, 0% idle CPU (purely event-driven, no polling), and **~0.42 MB RAM** once hidden in the System Tray thanks to automatic GPU swapchain release and working-set trimming.
 
@@ -90,6 +90,8 @@ Ready-to-submit manifest templates for **Winget** and **Scoop** are included in 
 | Action | Shown when | Engine |
 | :--- | :--- | :--- |
 | **ZIP** | Any staged file or folder | Pure-Rust deflate archive (`zip`) |
+| **Compress** | 1+ staged images | Local image optimization & resize (`image`) |
+| **→ PDF** | 1+ staged images | Converts 1+ images into a multi-page PDF (`image` + `lopdf`) |
 | **WebP** | 1+ staged images | Batch WebP conversion (`image`) |
 | **Strip EXIF** | 1+ staged images | Lossless JPEG/PNG/WebP metadata removal (`img-parts`) |
 | **Merge PDF** | 2+ staged PDFs | Offline multi-document PDF merge (`lopdf`) |

@@ -732,7 +732,10 @@ impl AppState {
             .iter()
             .filter(|item| match action {
                 QuickAction::CompressZip => item.path.is_some(),
-                QuickAction::ConvertToWebp | QuickAction::StripExif => item.kind == ItemKind::Image,
+                QuickAction::CompressImages
+                | QuickAction::ImagesToPdf
+                | QuickAction::ConvertToWebp
+                | QuickAction::StripExif => item.kind == ItemKind::Image,
                 QuickAction::MergePdfs => item.kind == ItemKind::Pdf,
                 QuickAction::CopyToClipboard => false,
             })

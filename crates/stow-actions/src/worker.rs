@@ -1,8 +1,9 @@
 //! Non-blocking background worker thread for executing local quick actions
 //! without ever freezing the UI message loop.
 
+use crate::compress_action::compress_images;
 use crate::exif_action::strip_metadata_batch;
-use crate::pdf_action::merge_pdfs;
+use crate::pdf_action::{images_to_pdf, merge_pdfs};
 use crate::webp_action::convert_images_to_webp;
 use crate::zip_action::compress_to_zip;
 use crate::ActionError;
@@ -193,6 +194,26 @@ pub fn execute_action(
                 .and_then(|n| n.to_str())
                 .unwrap_or("archive.zip");
             Ok((vec![out.clone()], format!("Created {name}")))
+        }
+        QuickAction::CompressImages => {
+            let outputs = compress_images(paths, output_dir)?;
+            let count = outputs.len();
+            let summary = if count == 1 {
+                "Compressed 1 image".to_owned()
+            } else {
+                format!("Compressed {count} images")
+            };
+            Ok((outputs, summary))
+        }
+        QuickAction::ImagesToPdf => {
+            let out = images_to_pdf(paths, output_dir)?;
+            let summary = format!(
+                "Created {}",
+                out.file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("images.pdf")
+            );
+            Ok((vec![out], summary))
         }
         QuickAction::ConvertToWebp => {
             let outputs = convert_images_to_webp(paths, output_dir)?;

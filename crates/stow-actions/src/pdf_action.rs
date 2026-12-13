@@ -1,7 +1,9 @@
 //! Local PDF merging (2+ PDF documents -> 1 valid PDF) via pure-Rust `lopdf`.
 
+use crate::compress_action::flatten_to_rgb;
 use crate::{unique_output_path, ActionError};
-use lopdf::{Dictionary, Document, Object, ObjectId};
+use image::codecs::jpeg::JpegEncoder;
+use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use stow_core::model::{ItemKind, ShelfItem};
@@ -120,6 +122,108 @@ pub fn merge_pdfs(paths: &[PathBuf], output_dir: &Path) -> Result<PathBuf, Actio
     merged
         .save(&out_path)
         .map_err(|e| ActionError::Failed(format!("Failed to save merged PDF: {e}")))?;
+
+    Ok(out_path)
+}
+
+/// Converts 1 or more image files in `paths` (in shelf order) into a single
+/// multi-page PDF document written inside `output_dir`.
+pub fn images_to_pdf(paths: &[PathBuf], output_dir: &Path) -> Result<PathBuf, ActionError> {
+    let image_paths: Vec<&PathBuf> = paths
+        .iter()
+        .filter(|p| p.is_file() && ShelfItem::classify_path(p) == ItemKind::Image)
+        .collect();
+
+    if image_paths.is_empty() {
+        return Err(ActionError::NoEligibleItems);
+    }
+
+    let mut doc = Document::with_version("1.5");
+    let pages_id = doc.new_object_id();
+    let mut page_ids: Vec<Object> = Vec::with_capacity(image_paths.len());
+
+    for src in &image_paths {
+        let img = image::open(src)
+            .map_err(|e| ActionError::Failed(format!("Failed to decode {}: {e}", src.display())))?;
+        let rgb = flatten_to_rgb(&img);
+        let (px_w, px_h) = rgb.dimensions();
+        if px_w == 0 || px_h == 0 {
+            continue;
+        }
+
+        let mut jpeg_bytes = Vec::new();
+        let mut encoder = JpegEncoder::new_with_quality(&mut jpeg_bytes, 88);
+        encoder
+            .encode_image(&rgb)
+            .map_err(|e| ActionError::Failed(format!("PDF image encode failed: {e}")))?;
+
+        // Scale page to a clean A4-like width (595 pt) while preserving exact aspect ratio.
+        let page_w: f64 = 595.0;
+        let page_h: f64 = (page_w * (px_h as f64) / (px_w as f64)).clamp(72.0, 2000.0);
+
+        let mut img_dict = Dictionary::new();
+        img_dict.set("Type", Object::Name(b"XObject".to_vec()));
+        img_dict.set("Subtype", Object::Name(b"Image".to_vec()));
+        img_dict.set("Width", Object::Integer(px_w as i64));
+        img_dict.set("Height", Object::Integer(px_h as i64));
+        img_dict.set("ColorSpace", Object::Name(b"DeviceRGB".to_vec()));
+        img_dict.set("BitsPerComponent", Object::Integer(8));
+        img_dict.set("Filter", Object::Name(b"DCTDecode".to_vec()));
+        let img_id = doc.add_object(Stream::new(img_dict, jpeg_bytes));
+
+        let content_ops = format!("q\n{page_w:.2} 0 0 {page_h:.2} 0 0 cm\n/Im0 Do\nQ\n");
+        let content_id = doc.add_object(Stream::new(Dictionary::new(), content_ops.into_bytes()));
+
+        let mut xobjects = Dictionary::new();
+        xobjects.set("Im0", Object::Reference(img_id));
+        let mut resources = Dictionary::new();
+        resources.set("XObject", Object::Dictionary(xobjects));
+
+        let mut page_dict = Dictionary::new();
+        page_dict.set("Type", Object::Name(b"Page".to_vec()));
+        page_dict.set("Parent", Object::Reference(pages_id));
+        page_dict.set(
+            "MediaBox",
+            Object::Array(vec![
+                Object::Integer(0),
+                Object::Integer(0),
+                Object::Real(page_w as f32),
+                Object::Real(page_h as f32),
+            ]),
+        );
+        page_dict.set("Resources", Object::Dictionary(resources));
+        page_dict.set("Contents", Object::Reference(content_id));
+        let page_id = doc.add_object(Object::Dictionary(page_dict));
+        page_ids.push(Object::Reference(page_id));
+    }
+
+    if page_ids.is_empty() {
+        return Err(ActionError::NoEligibleItems);
+    }
+
+    let mut pages_dict = Dictionary::new();
+    pages_dict.set("Type", Object::Name(b"Pages".to_vec()));
+    pages_dict.set("Count", Object::Integer(page_ids.len() as i64));
+    pages_dict.set("Kids", Object::Array(page_ids));
+    doc.objects.insert(pages_id, Object::Dictionary(pages_dict));
+
+    let mut catalog_dict = Dictionary::new();
+    catalog_dict.set("Type", Object::Name(b"Catalog".to_vec()));
+    catalog_dict.set("Pages", Object::Reference(pages_id));
+    let catalog_id = doc.add_object(Object::Dictionary(catalog_dict));
+    doc.trailer.set("Root", Object::Reference(catalog_id));
+
+    let stem = if image_paths.len() == 1 {
+        image_paths[0]
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("image")
+    } else {
+        "images"
+    };
+    let out_path = unique_output_path(output_dir, stem, "pdf")?;
+    doc.save(&out_path)
+        .map_err(|e| ActionError::Failed(format!("Failed to save PDF: {e}")))?;
 
     Ok(out_path)
 }

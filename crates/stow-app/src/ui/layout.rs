@@ -443,33 +443,43 @@ impl UiLayout {
             (None, None, None)
         };
 
-        // Contextual Quick Actions bar
+        // Contextual Quick Actions bar (wraps cleanly into 2 balanced rows when > 3 pills)
         let mut action_pills = Vec::new();
         let mut progress_bar_rect = None;
         if !contextual_actions.is_empty() {
-            let top = cursor_y + 8.0;
-            let bottom = top + ACTION_BAR_HEIGHT;
+            let start_top = cursor_y + 8.0;
             let gap = 6.0;
+            let row_gap = 6.0;
             let count = contextual_actions.len();
-            let avail_w = (w - 2.0 * pad - gap * (count.saturating_sub(1) as f32)).max(1.0);
-            let pill_w = avail_w / count as f32;
+            let max_per_row = if count == 4 { 2 } else { 3 };
+            let mut last_bottom = start_top;
 
-            for (i, &action) in contextual_actions.iter().enumerate() {
-                let left = pad + (i as f32) * (pill_w + gap);
-                let right = if i + 1 == count {
-                    w - pad
-                } else {
-                    left + pill_w
-                };
-                action_pills.push((action, RectF::new(left, top, right, bottom)));
+            for (row_idx, chunk) in contextual_actions.chunks(max_per_row).enumerate() {
+                let top = start_top + (row_idx as f32) * (ACTION_BAR_HEIGHT + row_gap);
+                let bottom = top + ACTION_BAR_HEIGHT;
+                let cols = chunk.len();
+                let avail_w = (w - 2.0 * pad - gap * (cols.saturating_sub(1) as f32)).max(1.0);
+                let pill_w = avail_w / cols as f32;
+
+                for (col_idx, &action) in chunk.iter().enumerate() {
+                    let left = pad + (col_idx as f32) * (pill_w + gap);
+                    let right = if col_idx + 1 == cols {
+                        w - pad
+                    } else {
+                        left + pill_w
+                    };
+                    action_pills.push((action, RectF::new(left, top, right, bottom)));
+                }
+                last_bottom = bottom;
             }
+
             progress_bar_rect = Some(RectF::new(
                 pad + 2.0,
-                bottom + 3.0,
+                last_bottom + 3.0,
                 w - pad - 2.0,
-                bottom + 6.0,
+                last_bottom + 6.0,
             ));
-            cursor_y = bottom + 2.0;
+            cursor_y = last_bottom + 2.0;
         }
 
         // Footer: Drag stack pill + Copy button
