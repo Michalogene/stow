@@ -9,7 +9,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2011%20%7C%2010-0078D6.svg" alt="Windows 11 | 10" />
     <img src="https://img.shields.io/badge/built%20with-Rust%20%2B%20Direct2D-orange.svg" alt="Rust + Direct2D" />
-    <img src="https://img.shields.io/badge/binary-~1.95%20MB-brightgreen.svg" alt="Single Binary ~1.95 MB" />
+    <img src="https://img.shields.io/badge/binary-~2.0%20MB-brightgreen.svg" alt="Single Binary ~2.0 MB" />
     <img src="https://img.shields.io/badge/hidden%20RAM-~0.42%20MB-brightgreen.svg" alt="~0.42 MB RAM hidden" />
     <img src="https://img.shields.io/badge/telemetry-0%25%20offline-success.svg" alt="100% Offline" />
   </p>

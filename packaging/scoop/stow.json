@@ -1,16 +1,16 @@
 {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Ultra-lightweight native floating Drag-and-Drop Shelf for Windows 11 written in pure Rust.",
     "homepage": "https://github.com/Michalogene/stow",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-x86_64.zip",
-            "hash": "98a5b3e40c316b95f4e3195561c77db9603c2eb5e52b8da1e368db300b1cbafc"
+            "url": "https://github.com/Michalogene/stow/releases/download/v0.2.0/stow-v0.2.0-windows-x86_64.zip",
+            "hash": "7398920d691214ba1299baaade6d4c2df5c9be8b43806d7f296199cc14b08991"
         },
         "arm64": {
-            "url": "https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-aarch64.zip",
-            "hash": "7f3b9c926380553d77f047b401a3137f8019ceb17ff435b572679f4c78c0b8e5"
+            "url": "https://github.com/Michalogene/stow/releases/download/v0.2.0/stow-v0.2.0-windows-aarch64.zip",
+            "hash": "26f6a8ef86e8f79f6c970926713675c08ea4a15c0b8d9052bff909ca1d5eef5c"
         }
     },
     "bin": "stow.exe",

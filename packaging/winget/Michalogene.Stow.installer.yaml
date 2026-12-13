@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: Michalogene.Stow
-PackageVersion: 0.1.0
+PackageVersion: 0.2.0
 Platform:
   - Windows.Desktop
 MinimumOSVersion: 10.0.17763.0
@@ -12,10 +12,10 @@ NestedInstallerFiles:
     PortableCommandAlias: stow
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-x86_64.zip
-    InstallerSha256: 98A5B3E40C316B95F4E3195561C77DB9603C2EB5E52B8DA1E368DB300B1CBAFC
+    InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.2.0/stow-v0.2.0-windows-x86_64.zip
+    InstallerSha256: 7398920D691214BA1299BAAADE6D4C2DF5C9BE8B43806D7F296199CC14B08991
   - Architecture: arm64
-    InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.1.0/stow-v0.1.0-windows-aarch64.zip
-    InstallerSha256: 7F3B9C926380553D77F047B401A3137F8019CEB17FF435B572679F4C78C0B8E5
+    InstallerUrl: https://github.com/Michalogene/stow/releases/download/v0.2.0/stow-v0.2.0-windows-aarch64.zip
+    InstallerSha256: 26F6A8EF86E8F79F6C970926713675C08EA4A15C0B8D9052BFF909CA1D5EEF5C
 ManifestType: installer
 ManifestVersion: 1.6.0

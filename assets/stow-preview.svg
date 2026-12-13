@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="400" viewBox="0 0 820 400" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="440" viewBox="0 0 820 440" fill="none">
   <defs>
-    <linearGradient id="desk" x1="0" y1="0" x2="820" y2="400" gradientUnits="userSpaceOnUse">
+    <linearGradient id="desk" x1="0" y1="0" x2="820" y2="440" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0B1120"/>
       <stop offset="50%" stop-color="#111827"/>
       <stop offset="100%" stop-color="#172554"/>
@@ -13,91 +13,128 @@
       <stop offset="0%" stop-color="#818CF8" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
     </radialGradient>
-    <filter id="shadow" x="200" y="20" width="420" height="360" filterUnits="userSpaceOnUse">
+    <filter id="shadow" x="190" y="12" width="440" height="420" filterUnits="userSpaceOnUse">
       <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.55"/>
     </filter>
-    <linearGradient id="accentBar" x1="248" y1="68" x2="264" y2="68" gradientUnits="userSpaceOnUse">
+    <linearGradient id="accentBar" x1="244" y1="62" x2="260" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#3B82F6"/>
       <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="photoThumb" x1="257" y1="94" x2="285" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#1E293B"/>
     </linearGradient>
   </defs>
 
   <!-- Abstract Windows 11 Wallpaper Backdrop -->
-  <rect width="820" height="400" rx="18" fill="url(#desk)"/>
-  <rect width="820" height="400" rx="18" fill="url(#orb1)"/>
-  <rect width="820" height="400" rx="18" fill="url(#orb2)"/>
+  <rect width="820" height="440" rx="18" fill="url(#desk)"/>
+  <rect width="820" height="440" rx="18" fill="url(#orb1)"/>
+  <rect width="820" height="440" rx="18" fill="url(#orb2)"/>
 
-  <!-- Floating Acrylic Capsule -->
+  <!-- Floating Acrylic Capsule (Stow v0.2.0) -->
   <g filter="url(#shadow)">
-    <rect x="236" y="42" width="348" height="316" rx="10" fill="#101218" fill-opacity="0.82"/>
-    <rect x="236.5" y="42.5" width="347" height="315" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <rect x="232" y="34" width="356" height="372" rx="10" fill="#101218" fill-opacity="0.82"/>
+    <rect x="232.5" y="34.5" width="355" height="371" rx="9.5" stroke="#FFFFFF" stroke-opacity="0.16"/>
     <!-- Top specular glass highlight -->
-    <line x1="246" y1="43.5" x2="574" y2="43.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="242" y1="35.5" x2="578" y2="35.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
 
-    <!-- Header -->
-    <rect x="251" y="55" width="10" height="3" rx="1.2" fill="#94A3B8" fill-opacity="0.8"/>
-    <rect x="249.5" y="59.5" width="13" height="3.3" rx="1.3" fill="#E2E8F0" fill-opacity="0.9"/>
-    <rect x="248" y="64.5" width="16" height="3" rx="1.3" fill="url(#accentBar)"/>
-    <text x="272" y="67" fill="#F8FAFC" font-family="Segoe UI Variable Text, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">Stow · 3</text>
+    <!-- Header: Brand emblem + title -->
+    <rect x="247" y="48" width="10" height="3" rx="1.2" fill="#94A3B8" fill-opacity="0.8"/>
+    <rect x="245.5" y="52.5" width="13" height="3.3" rx="1.3" fill="#E2E8F0" fill-opacity="0.9"/>
+    <rect x="244" y="57.5" width="16" height="3" rx="1.3" fill="url(#accentBar)"/>
+    <text x="268" y="60" fill="#F8FAFC" font-family="Segoe UI Variable Text, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">Stow · 3</text>
 
-    <!-- Header buttons -->
-    <text x="488" y="67" fill="#94A3B8" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="500">Clear</text>
-    <rect x="526" y="51" width="22" height="22" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
-    <circle cx="537" cy="62" r="3.4" stroke="#CBD5E1" stroke-width="1.3"/>
-    <rect x="552" y="51" width="22" height="22" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
-    <path d="M559 58 L567 66 M567 58 L559 66" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Header actions: Clear | Paste | Pin | Settings (cogwheel) | Close -->
+    <text x="430" y="59.5" fill="#94A3B8" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="500">Clear</text>
 
-    <line x1="248" y1="83" x2="572" y2="83" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <!-- Paste clipboard icon -->
+    <rect x="466" y="44" width="24" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
+    <rect x="473.5" y="51.5" width="9" height="10" rx="1.4" stroke="#CBD5E1" stroke-width="1.2"/>
+    <rect x="475.8" y="49.5" width="4.4" height="2.6" rx="0.8" fill="#CBD5E1"/>
+    <path d="M478 54.5 L478 59 M476 57.2 L478 59.2 L480 57.2" stroke="#CBD5E1" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Card 1 (Hovered with grip dots) -->
-    <rect x="248" y="92" width="324" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.10"/>
-    <rect x="248.5" y="92.5" width="323" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.20"/>
-    <circle cx="253" cy="110" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="256" cy="110" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="253" cy="114" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="256" cy="114" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="253" cy="118" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="256" cy="118" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
-    <rect x="261" y="100" width="28" height="28" rx="6" fill="#0EA5E9" fill-opacity="0.28"/>
-    <text x="275" y="118" text-anchor="middle" fill="#E0F2FE" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700">IMG</text>
-    <text x="298" y="111" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">product-hero-shot.png</text>
-    <text x="298" y="126" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Image · 2.4 MB</text>
-    <path d="M554 110 L561 117 M561 110 L554 117" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+    <!-- Pin icon -->
+    <rect x="494" y="44" width="24" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
+    <circle cx="506" cy="53.5" r="2.7" stroke="#CBD5E1" stroke-width="1.25"/>
+    <line x1="506" y1="56.2" x2="506" y2="61.5" stroke="#CBD5E1" stroke-width="1.25" stroke-linecap="round"/>
+
+    <!-- Settings mechanical cogwheel icon -->
+    <rect x="522" y="44" width="24" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
+    <g stroke="#CBD5E1" stroke-width="2" transform="translate(534,56)">
+      <circle cx="0" cy="0" r="3.6" fill="none"/>
+      <line x1="0" y1="-4.2" x2="0" y2="-6.1"/>
+      <line x1="0" y1="4.2" x2="0" y2="6.1"/>
+      <line x1="-4.2" y1="0" x2="-6.1" y2="0"/>
+      <line x1="4.2" y1="0" x2="6.1" y2="0"/>
+      <line x1="-3.0" y1="-3.0" x2="-4.3" y2="-4.3"/>
+      <line x1="3.0" y1="3.0" x2="4.3" y2="4.3"/>
+      <line x1="-3.0" y1="3.0" x2="-4.3" y2="4.3"/>
+      <line x1="3.0" y1="-3.0" x2="4.3" y2="-4.3"/>
+    </g>
+
+    <!-- Close X icon -->
+    <rect x="550" y="44" width="24" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.06"/>
+    <path d="M558 52 L566 60 M566 52 L558 60" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round"/>
+
+    <line x1="244" y1="76" x2="576" y2="76" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+    <!-- Card 1 (Hovered with grip dots & image preview) -->
+    <rect x="244" y="84" width="332" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.10"/>
+    <rect x="244.5" y="84.5" width="331" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.20"/>
+    <circle cx="249" cy="102" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle cx="252" cy="102" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle cx="249" cy="106" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle cx="252" cy="106" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle cx="249" cy="110" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle cx="252" cy="110" r="1" fill="#FFFFFF" fill-opacity="0.4"/>
+    <rect x="257" y="92" width="28" height="28" rx="6" fill="url(#photoThumb)"/>
+    <text x="294" y="103" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">product-hero-shot.png</text>
+    <text x="294" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Image · 2.4 MB</text>
+    <path d="M558 102 L565 109 M565 102 L558 109" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
 
     <!-- Card 2 -->
-    <rect x="248" y="141" width="324" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.055"/>
-    <rect x="248.5" y="141.5" width="323" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
-    <rect x="261" y="149" width="28" height="28" rx="6" fill="#EF4444" fill-opacity="0.24"/>
-    <text x="275" y="167" text-anchor="middle" fill="#FEE2E2" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700">PDF</text>
-    <text x="298" y="160" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">Q4-Invoice-Signed.pdf</text>
-    <text x="298" y="175" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">PDF · 418.2 KB</text>
+    <rect x="244" y="133" width="332" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.055"/>
+    <rect x="244.5" y="133.5" width="331" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <rect x="257" y="141" width="28" height="28" rx="6" fill="#EF4444" fill-opacity="0.24"/>
+    <text x="271" y="159" text-anchor="middle" fill="#FEE2E2" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700">PDF</text>
+    <text x="294" y="152" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">Q4-Invoice-Signed.pdf</text>
+    <text x="294" y="167" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">PDF · 418.2 KB</text>
 
     <!-- Card 3 -->
-    <rect x="248" y="190" width="324" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.055"/>
-    <rect x="248.5" y="190.5" width="323" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
-    <rect x="261" y="198" width="28" height="28" rx="6" fill="#EF4444" fill-opacity="0.24"/>
-    <text x="275" y="216" text-anchor="middle" fill="#FEE2E2" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700">PDF</text>
-    <text x="298" y="209" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">Contract-Appendix.pdf</text>
-    <text x="298" y="224" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">PDF · 612.0 KB</text>
+    <rect x="244" y="182" width="332" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.055"/>
+    <rect x="244.5" y="182.5" width="331" height="43" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <rect x="257" y="190" width="28" height="28" rx="6" fill="#EF4444" fill-opacity="0.24"/>
+    <text x="271" y="208" text-anchor="middle" fill="#FEE2E2" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700">PDF</text>
+    <text x="294" y="201" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="12.2" font-weight="500">Contract-Appendix.pdf</text>
+    <text x="294" y="216" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">PDF · 612.0 KB</text>
 
-    <!-- Contextual Quick Actions -->
-    <rect x="248" y="246" width="76" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
-    <text x="286" y="265" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">ZIP</text>
+    <!-- Contextual Quick Actions (2 balanced rows of 3) -->
+    <!-- Row 1: ZIP | Compress | → PDF -->
+    <rect x="244" y="236" width="106.6" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="297.3" y="255" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">ZIP</text>
 
-    <rect x="330" y="246" width="76" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
-    <text x="368" y="265" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">WebP</text>
+    <rect x="356.6" y="236" width="106.6" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="410" y="255" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">Compress</text>
 
-    <rect x="412" y="246" width="77" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
-    <text x="450" y="265" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">Strip EXIF</text>
+    <rect x="469.3" y="236" width="106.7" height="30" rx="7" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-opacity="0.85"/>
+    <text x="522.6" y="255" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">→ PDF</text>
 
-    <rect x="495" y="246" width="77" height="30" rx="7" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-opacity="0.85"/>
-    <text x="533" y="265" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">Merge PDF</text>
+    <!-- Row 2: WebP | Strip EXIF | Merge PDF -->
+    <rect x="244" y="272" width="106.6" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="297.3" y="291" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">WebP</text>
 
-    <!-- Footer: Drag stack + Copy -->
-    <rect x="248" y="294" width="244" height="36" rx="8" fill="#F8FAFC"/>
-    <text x="262" y="317" fill="#0F172A" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">Drag stack (3) →</text>
+    <rect x="356.6" y="272" width="106.6" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="410" y="291" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">Strip EXIF</text>
 
-    <rect x="500" y="294" width="72" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/>
-    <text x="536" y="317" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="500">Copy</text>
+    <rect x="469.3" y="272" width="106.7" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="522.6" y="291" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.2" font-weight="500">Merge PDF</text>
+
+    <!-- Footer: Drag stack with total size + Copy -->
+    <rect x="244" y="320" width="246" height="36" rx="8" fill="#F8FAFC"/>
+    <text x="258" y="343" fill="#0F172A" font-family="Segoe UI, sans-serif" font-size="12.6" font-weight="600">Drag stack (3 · 3.4 MB) →</text>
+
+    <rect x="498" y="320" width="78" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <text x="537" y="343" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="500">Copy</text>
   </g>
 </svg>

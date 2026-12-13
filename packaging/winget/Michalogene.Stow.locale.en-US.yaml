@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
 PackageIdentifier: Michalogene.Stow
-PackageVersion: 0.1.0
+PackageVersion: 0.2.0
 PackageLocale: en-US
 Publisher: Michalogene
 PublisherUrl: https://github.com/Michalogene
@@ -27,6 +27,6 @@ Tags:
   - windows-11
   - rust
   - offline
-ReleaseNotesUrl: https://github.com/Michalogene/stow/releases/tag/v0.1.0
+ReleaseNotesUrl: https://github.com/Michalogene/stow/releases/tag/v0.2.0
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
