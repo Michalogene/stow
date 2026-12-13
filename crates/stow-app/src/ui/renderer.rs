@@ -896,19 +896,49 @@ impl D2dRenderer {
         };
         // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
         unsafe {
-            set_color(brush, palette.text_muted);
+            // Option D — Pocket Dock miniature header emblem (16x16 logical px):
+            // 1. Peeking coral back file tab
+            set_color(
+                brush,
+                if shake_active {
+                    D2D1_COLOR_F {
+                        r: 1.0,
+                        g: 0.42,
+                        b: 0.20,
+                        a: 1.0,
+                    }
+                } else {
+                    palette.text_muted
+                },
+            );
             rt.FillRoundedRectangle(
-                &rounded(RectF::new(x + 3.0, y + 2.0, x + 13.0, y + 5.0), 1.3),
+                &rounded(RectF::new(x + 3.0, y + 1.0, x + 13.0, y + 6.5), 1.6),
                 brush,
             );
-            set_color(brush, palette.text_secondary);
+            // 2. Peeking crisp front file card
+            set_color(brush, palette.text_primary);
             rt.FillRoundedRectangle(
-                &rounded(RectF::new(x + 1.5, y + 6.5, x + 14.5, y + 9.8), 1.4),
+                &rounded(RectF::new(x + 1.8, y + 3.5, x + 14.2, y + 9.5), 1.8),
                 brush,
             );
+            // 3. Electric-blue front pocket body
             set_color(brush, accent);
             rt.FillRoundedRectangle(
-                &rounded(RectF::new(x, y + 11.5, x + 16.0, y + 14.3), 1.4),
+                &rounded(RectF::new(x, y + 6.8, x + 16.0, y + 15.2), 2.8),
+                brush,
+            );
+            // 4. Subtle grip pill inside pocket
+            set_color(
+                brush,
+                D2D1_COLOR_F {
+                    r: 1.0,
+                    g: 1.0,
+                    b: 1.0,
+                    a: 0.52,
+                },
+            );
+            rt.FillRoundedRectangle(
+                &rounded(RectF::new(x + 5.2, y + 11.2, x + 10.8, y + 12.6), 0.7),
                 brush,
             );
         }

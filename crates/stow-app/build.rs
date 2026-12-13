@@ -217,56 +217,64 @@ fn build_ico_dib(size: u32) -> Vec<u8> {
         for x in 0..s {
             let u = (x as f32 + 0.5) * inv; // 0.0 (left) .. 1.0 (right)
 
-            // Outer rounded squircle container
-            let d_outer = sd_rounded_box(u - 0.5, v - 0.5, 0.43, 0.43, 0.21);
+            // Outer rounded squircle container (Option D — Pocket Dock)
+            let d_outer = sd_rounded_box(u - 0.5, v - 0.5, 0.453, 0.453, 0.226);
             let outer_cov = smoothstep(aa, -aa, d_outer);
             if outer_cov <= 0.001 {
                 buf.extend_from_slice(&[0, 0, 0, 0]);
                 continue;
             }
 
-            // Deep obsidian vertical gradient background
-            let mut r = lerp(28.0, 14.0, v);
-            let mut g = lerp(31.0, 16.0, v);
-            let mut b = lerp(42.0, 22.0, v);
+            // Deep obsidian vertical gradient background (#1E293B -> #0B1120)
+            let mut r = lerp(30.0, 11.0, v);
+            let mut g = lerp(41.0, 17.0, v);
+            let mut b = lerp(59.0, 32.0, v);
 
             // Subtle radial overhead glow inside tile
-            let glow_d = ((u - 0.5).powi(2) + (v - 0.18).powi(2)).sqrt();
-            let glow = (1.0 - (glow_d / 0.65).min(1.0)).powi(2) * 0.22;
+            let glow_d = ((u - 0.5).powi(2) + (v - 0.15).powi(2)).sqrt();
+            let glow = (1.0 - (glow_d / 0.65).min(1.0)).powi(2) * 0.24;
             r = lerp(r, 96.0, glow);
             g = lerp(g, 165.0, glow);
             b = lerp(b, 250.0, glow);
 
             // Crisp hairline glass border
             let border_band = smoothstep(0.036, 0.018, -d_outer) * smoothstep(0.0, 0.008, -d_outer);
-            let border_strength = lerp(0.32, 0.14, v) * border_band;
+            let border_strength = lerp(0.28, 0.14, v) * border_band;
             r = lerp(r, 255.0, border_strength);
             g = lerp(g, 255.0, border_strength);
             b = lerp(b, 255.0, border_strength);
 
-            // Top recessed card
-            let d_top = sd_rounded_box(u - 0.5, v - 0.30, 0.19, 0.055, 0.032);
-            let c_top = smoothstep(aa, -aa, d_top);
-            r = lerp(r, 148.0, c_top * 0.82);
-            g = lerp(g, 163.0, c_top * 0.82);
-            b = lerp(b, 184.0, c_top * 0.82);
+            // Peeking back coral file tab (#FF7A45 -> #FF5A1F)
+            let d_coral = sd_rounded_box(u - 0.5, v - 0.359, 0.219, 0.172, 0.078);
+            let c_coral = smoothstep(aa, -aa, d_coral);
+            let ct = ((v - 0.19) / 0.33).clamp(0.0, 1.0);
+            r = lerp(r, lerp(255.0, 255.0, ct), c_coral);
+            g = lerp(g, lerp(122.0, 90.0, ct), c_coral);
+            b = lerp(b, lerp(69.0, 31.0, ct), c_coral);
 
-            // Middle frosted card
-            let d_mid = sd_rounded_box(u - 0.5, v - 0.48, 0.25, 0.068, 0.036);
-            let c_mid = smoothstep(aa, -aa, d_mid);
-            r = lerp(r, 241.0, c_mid * 0.94);
-            g = lerp(g, 245.0, c_mid * 0.94);
-            b = lerp(b, 249.0, c_mid * 0.94);
+            // Peeking front crisp white file card (#F8FAFC)
+            let d_white = sd_rounded_box(u - 0.5, v - 0.461, 0.273, 0.172, 0.086);
+            let c_white = smoothstep(aa, -aa, d_white);
+            r = lerp(r, 248.0, c_white);
+            g = lerp(g, 250.0, c_white);
+            b = lerp(b, 252.0, c_white);
 
-            // Luminous sky-blue accent shelf bar
-            let d_bar = sd_rounded_box(u - 0.5, v - 0.69, 0.30, 0.065, 0.036);
-            let c_bar = smoothstep(aa, -aa, d_bar);
-            let bar_r = lerp(59.0, 125.0, u);
-            let bar_g = lerp(130.0, 211.0, u);
-            let bar_b = lerp(246.0, 252.0, u);
-            r = lerp(r, bar_r, c_bar);
-            g = lerp(g, bar_g, c_bar);
-            b = lerp(b, bar_b, c_bar);
+            // Electric blue curved front pocket with semicircular thumb notch (#3B82F6 -> #1D4ED8)
+            let d_pocket_box = sd_rounded_box(u - 0.5, v - 0.617, 0.328, 0.203, 0.135);
+            let d_notch = ((u - 0.5).powi(2) + (v - 0.414).powi(2)).sqrt() - 0.105;
+            let d_pocket = d_pocket_box.max(-d_notch);
+            let c_pocket = smoothstep(aa, -aa, d_pocket);
+            let pt = ((v - 0.41) / 0.41).clamp(0.0, 1.0);
+            r = lerp(r, lerp(59.0, 29.0, pt), c_pocket);
+            g = lerp(g, lerp(130.0, 78.0, pt), c_pocket);
+            b = lerp(b, lerp(246.0, 216.0, pt), c_pocket);
+
+            // Subtle white grip pill on the front pocket
+            let d_grip = sd_rounded_box(u - 0.5, v - 0.684, 0.094, 0.020, 0.019);
+            let c_grip = smoothstep(aa, -aa, d_grip);
+            r = lerp(r, 255.0, c_grip * 0.48);
+            g = lerp(g, 255.0, c_grip * 0.48);
+            b = lerp(b, 255.0, c_grip * 0.48);
 
             let alpha = (outer_cov * 255.0).round().clamp(0.0, 255.0) as u8;
             buf.push(b.round().clamp(0.0, 255.0) as u8);

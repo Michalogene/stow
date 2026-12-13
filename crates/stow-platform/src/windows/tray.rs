@@ -299,56 +299,81 @@ fn create_stow_icon() -> Result<HICON, PlatformError> {
     }
 }
 
-/// Renders a minimalist rounded dark capsule containing a crisp shelf tray glyph
-/// into a 32-bit BGRA buffer.
+/// Renders Stow's Pocket Dock icon (obsidian squircle, peeking coral & white cards,
+/// and electric-blue notched pocket) into a 32-bit BGRA buffer.
 fn paint_icon_pixels(pixels: &mut [u32], size: usize) {
-    let s = size as f32;
-    let half = (s - 1.0) * 0.5;
-    let radius = 7.0f32;
-    let box_half = 13.5f32;
+    let inv = 1.0 / (size as f32);
+    let aa = 1.15 * inv;
 
-    let bgra = |r: u8, g: u8, b: u8, a: u8| -> u32 {
-        (b as u32) | ((g as u32) << 8) | ((r as u32) << 16) | ((a as u32) << 24)
+    let sd_rbox = |px: f32, py: f32, bx: f32, by: f32, r: f32| -> f32 {
+        let qx = px.abs() - (bx - r);
+        let qy = py.abs() - (by - r);
+        qx.max(0.0).hypot(qy.max(0.0)) + qx.max(qy).min(0.0) - r
+    };
+    let smoothstep = |e0: f32, e1: f32, x: f32| -> f32 {
+        let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let lerp = |a: f32, b: f32, t: f32| -> f32 { a + (b - a) * t };
+    let bgra = |r: f32, g: f32, b: f32, a: f32| -> u32 {
+        let rb = r.round().clamp(0.0, 255.0) as u32;
+        let gb = g.round().clamp(0.0, 255.0) as u32;
+        let bb = b.round().clamp(0.0, 255.0) as u32;
+        let ab = a.round().clamp(0.0, 255.0) as u32;
+        bb | (gb << 8) | (rb << 16) | (ab << 24)
     };
 
     for y in 0..size {
+        let v = (y as f32 + 0.5) * inv;
         for x in 0..size {
-            let px = x as f32 - half;
-            let py = y as f32 - half;
-
-            // Signed distance to a rounded square.
-            let qx = px.abs() - (box_half - radius);
-            let qy = py.abs() - (box_half - radius);
-            let outside = (qx.max(0.0).hypot(qy.max(0.0))) + qx.max(qy).min(0.0) - radius;
-
+            let u = (x as f32 + 0.5) * inv;
             let idx = y * size + x;
-            if outside > 0.75 {
+
+            let d_outer = sd_rbox(u - 0.5, v - 0.5, 0.453, 0.453, 0.226);
+            let outer_cov = smoothstep(aa, -aa, d_outer);
+            if outer_cov <= 0.001 {
                 pixels[idx] = 0;
                 continue;
             }
 
-            // Anti-aliased edge coverage
-            let coverage = (0.75 - outside).clamp(0.0, 1.0);
-            let alpha = (coverage * 255.0).round() as u8;
+            let mut r = lerp(30.0, 11.0, v);
+            let mut g = lerp(41.0, 17.0, v);
+            let mut b = lerp(59.0, 32.0, v);
 
-            // Outer 1.4px crisp hairline border
-            let is_border = outside > -1.4;
-            // Minimalist "stowed cards + luminous sky-blue shelf bar" glyph in the center
-            let in_top_card = (9..23).contains(&x) && (8..13).contains(&y);
-            let in_mid_card = (7..25).contains(&x) && (15..20).contains(&y);
-            let in_shelf_bar = (6..26).contains(&x) && (22..25).contains(&y);
+            // Crisp hairline border
+            let border = smoothstep(0.045, 0.015, -d_outer) * smoothstep(0.0, 0.01, -d_outer);
+            r = lerp(r, 255.0, border * 0.26);
+            g = lerp(g, 255.0, border * 0.26);
+            b = lerp(b, 255.0, border * 0.26);
 
-            pixels[idx] = if is_border {
-                bgra(175, 195, 228, alpha)
-            } else if in_shelf_bar {
-                bgra(96, 165, 250, alpha)
-            } else if in_mid_card {
-                bgra(244, 246, 250, alpha)
-            } else if in_top_card {
-                bgra(148, 163, 184, alpha)
-            } else {
-                bgra(20, 22, 29, alpha)
-            };
+            // Peeking coral card
+            let c_coral = smoothstep(aa, -aa, sd_rbox(u - 0.5, v - 0.359, 0.219, 0.172, 0.078));
+            r = lerp(r, 255.0, c_coral);
+            g = lerp(g, 102.0, c_coral);
+            b = lerp(b, 46.0, c_coral);
+
+            // Peeking white card
+            let c_white = smoothstep(aa, -aa, sd_rbox(u - 0.5, v - 0.461, 0.273, 0.172, 0.086));
+            r = lerp(r, 248.0, c_white);
+            g = lerp(g, 250.0, c_white);
+            b = lerp(b, 252.0, c_white);
+
+            // Electric-blue notched pocket
+            let d_pbox = sd_rbox(u - 0.5, v - 0.617, 0.328, 0.203, 0.135);
+            let d_notch = ((u - 0.5).powi(2) + (v - 0.414).powi(2)).sqrt() - 0.105;
+            let c_pocket = smoothstep(aa, -aa, d_pbox.max(-d_notch));
+            let pt = ((v - 0.41) / 0.41).clamp(0.0, 1.0);
+            r = lerp(r, lerp(59.0, 29.0, pt), c_pocket);
+            g = lerp(g, lerp(130.0, 78.0, pt), c_pocket);
+            b = lerp(b, lerp(246.0, 216.0, pt), c_pocket);
+
+            // Subtle grip pill
+            let c_grip = smoothstep(aa, -aa, sd_rbox(u - 0.5, v - 0.684, 0.094, 0.022, 0.020));
+            r = lerp(r, 255.0, c_grip * 0.48);
+            g = lerp(g, 255.0, c_grip * 0.48);
+            b = lerp(b, 255.0, c_grip * 0.48);
+
+            pixels[idx] = bgra(r, g, b, outer_cov * 255.0);
         }
     }
 }

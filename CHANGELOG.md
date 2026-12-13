@@ -4,6 +4,11 @@ All notable changes to **Stow** are documented in this file.
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-13
+
+### Improved
+- **Redesigned App Logo & Icons:** Updated the Stow pocket-stack brand icon across the embedded Windows `.exe` multi-resolution icon, System Tray icon, Direct2D capsule header, and GitHub README/social preview.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
@@ -41,6 +46,7 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - **Ultra-Low Footprint:** ~1.95 MB single binary, zero per-frame Direct2D brush allocations, 0% idle CPU, and ~0.42 MB RAM when hidden in the System Tray via automatic GPU swapchain/texture release and working-set trimming.
 - **Distribution & Packaging:** GitHub Actions CI & Release workflows (x64 + ARM64 portable archives + `SHA256SUMS.txt`) and ready-to-use Winget & Scoop manifest templates under `packaging/`.
 
+[0.2.1]: https://github.com/Michalogene/stow/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Michalogene/stow/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Michalogene/stow/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Michalogene/stow/releases/tag/v0.1.0

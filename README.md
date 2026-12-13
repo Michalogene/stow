@@ -23,7 +23,7 @@
     <a href="#privacy--security">Privacy</a>
   </p>
 
-  <img src="assets/stow-preview.png" alt="Stow v0.2.0 native Windows 11 floating glass capsule" width="760" />
+  <img src="assets/stow-social-preview.png" alt="Stow — Native floating drag-and-drop shelf for Windows 11" width="760" />
 </div>
 
 ---
@@ -37,7 +37,7 @@ Drag files, folders, images, or text snippets from any app, **shake your mouse w
 ### Option 1 — Portable Download (Recommended)
 
 1. Open the [**Latest Release**](https://github.com/Michalogene/stow/releases/latest) on GitHub.
-2. Download **`stow.exe`** (standalone portable Windows x64 binary, ~2.0 MB) or the portable archive (**`stow-v0.2.0-windows-x86_64.zip`** / **`stow-v0.2.0-windows-aarch64.zip`**).
+2. Download **`stow.exe`** (standalone portable Windows x64 binary, ~2.0 MB) or the portable archive (**`stow-v0.2.1-windows-x86_64.zip`** / **`stow-v0.2.1-windows-aarch64.zip`**).
 3. Double-click **`stow.exe`** — no installer, no admin privileges, no WebView2 or runtime dependencies.
 4. *(Optional)* Click the gear icon (**⚙**) inside the capsule and toggle **Launch at Windows startup**.
 
