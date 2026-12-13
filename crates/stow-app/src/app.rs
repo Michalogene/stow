@@ -486,6 +486,7 @@ impl AppState {
             return;
         };
         self.expire_undo_buffer();
+        self.shelf.clear();
         self.shelf.restore_items(items);
         self.refresh_missing_flags();
         let msg = self.strings().restored_items;
@@ -726,6 +727,9 @@ impl AppState {
         outputs: Vec<PathBuf>,
         summary: String,
     ) {
+        // Snapshot the previous shelf so the user can Undo any quick action in 1 click.
+        let previous_items = self.shelf.items().to_vec();
+
         let ids_to_remove: Vec<ItemId> = self
             .shelf
             .items()
@@ -735,6 +739,7 @@ impl AppState {
                 QuickAction::CompressImages
                 | QuickAction::ImagesToPdf
                 | QuickAction::ConvertToWebp
+                | QuickAction::ConvertToPng
                 | QuickAction::StripExif => item.kind == ItemKind::Image,
                 QuickAction::MergePdfs => item.kind == ItemKind::Pdf,
                 QuickAction::CopyToClipboard => false,
@@ -742,15 +747,59 @@ impl AppState {
             .map(|item| item.id)
             .collect();
 
+        let input_bytes: u64 = self
+            .shelf
+            .items()
+            .iter()
+            .filter(|item| ids_to_remove.contains(&item.id))
+            .map(|item| item.byte_size)
+            .sum();
+
         for id in ids_to_remove {
             self.shelf.remove(id);
         }
+        let mut output_bytes: u64 = 0;
         for path in outputs {
+            output_bytes += std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
             self.shelf.add_path(path, true);
         }
+        self.stash_undo_clear(previous_items);
         self.refresh_missing_flags();
-        self.set_status_note(summary, StatusTone::Success, true);
+
+        let final_note = if matches!(
+            action,
+            QuickAction::CompressZip | QuickAction::CompressImages
+        ) && input_bytes > 0
+            && output_bytes > 0
+            && output_bytes < input_bytes
+        {
+            let pct = ((input_bytes - output_bytes) * 100) / input_bytes;
+            format!(
+                "{} → {} (-{pct}%)",
+                format_compact_bytes(input_bytes),
+                format_compact_bytes(output_bytes)
+            )
+        } else {
+            summary
+        };
+        self.set_status_note(final_note, StatusTone::Success, true);
         self.resize_to_fit();
+    }
+}
+
+fn format_compact_bytes(bytes: u64) -> String {
+    const KB: f64 = 1024.0;
+    const MB: f64 = 1024.0 * 1024.0;
+    const GB: f64 = 1024.0 * 1024.0 * 1024.0;
+    let b = bytes as f64;
+    if b >= GB {
+        format!("{:.1} GB", b / GB)
+    } else if b >= MB {
+        format!("{:.1} MB", b / MB)
+    } else if b >= KB {
+        format!("{:.0} KB", b / KB)
+    } else {
+        format!("{bytes} B")
     }
 }
 
@@ -1576,6 +1625,7 @@ fn handle_rbutton_up(hwnd: HWND, cell: &RefCell<AppState>, x: i32, y: i32) {
     let labels = ItemContextLabels {
         open: s.ctx_open,
         reveal: s.ctx_reveal,
+        save_as: s.ctx_save_as,
         copy: if is_fs {
             s.ctx_copy_path
         } else {
@@ -1602,6 +1652,38 @@ fn handle_rbutton_up(hwnd: HWND, cell: &RefCell<AppState>, x: i32, y: i32) {
         ItemContextAction::RevealInExplorer => {
             if let Some(path) = &item.path {
                 let _ = shell_ops::reveal_in_explorer(path);
+            }
+        }
+        ItemContextAction::SaveAs => {
+            let default_name = if let Some(path) = &item.path {
+                path.file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("stow-file")
+                    .to_owned()
+            } else {
+                "snippet.txt".to_owned()
+            };
+            if let Ok(Some(dest)) = shell_ops::show_save_as_dialog(hwnd, &default_name) {
+                let write_res = if let Some(src) = &item.path {
+                    std::fs::copy(src, &dest).map(|_| ())
+                } else if let Some(text) = &item.text_content {
+                    std::fs::write(&dest, text.as_bytes())
+                } else {
+                    Ok(())
+                };
+                let mut st = cell.borrow_mut();
+                match write_res {
+                    Ok(()) => {
+                        let msg = st.strings().saved_to_disk;
+                        st.set_status_note(msg, StatusTone::Success, true);
+                    }
+                    Err(err) => {
+                        tracing::warn!("Save As failed: {err}");
+                        let msg = st.strings().save_failed_note;
+                        st.set_status_note(msg, StatusTone::Warning, true);
+                    }
+                }
+                st.invalidate();
             }
         }
         ItemContextAction::Copy => {

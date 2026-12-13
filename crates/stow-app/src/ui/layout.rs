@@ -257,35 +257,44 @@ impl UiLayout {
             btn_y + btn_size,
         );
 
-        let (pin_btn, paste_btn, clear_btn, title_right) = if view == ViewMode::Shelf {
-            let pin = RectF::new(
-                settings_btn.left - btn_gap - btn_size,
-                btn_y,
-                settings_btn.left - btn_gap,
-                btn_y + btn_size,
-            );
-            let paste = RectF::new(
-                pin.left - btn_gap - btn_size,
-                btn_y,
-                pin.left - btn_gap,
-                btn_y + btn_size,
-            );
-            let clear = if !items.is_empty() {
-                let clear_w = 42.0;
-                Some(RectF::new(
-                    paste.left - 5.0 - clear_w,
+        let (pin_btn, paste_btn, header_undo_btn, clear_btn, title_right) =
+            if view == ViewMode::Shelf {
+                let pin = RectF::new(
+                    settings_btn.left - btn_gap - btn_size,
                     btn_y,
-                    paste.left - 5.0,
+                    settings_btn.left - btn_gap,
                     btn_y + btn_size,
-                ))
+                );
+                let paste = RectF::new(
+                    pin.left - btn_gap - btn_size,
+                    btn_y,
+                    pin.left - btn_gap,
+                    btn_y + btn_size,
+                );
+                if !items.is_empty() && can_undo {
+                    let undo_w = 56.0;
+                    let undo = RectF::new(
+                        paste.left - 5.0 - undo_w,
+                        btn_y,
+                        paste.left - 5.0,
+                        btn_y + btn_size,
+                    );
+                    (Some(pin), Some(paste), Some(undo), None, undo.left - 4.0)
+                } else if !items.is_empty() {
+                    let clear_w = 42.0;
+                    let clear = RectF::new(
+                        paste.left - 5.0 - clear_w,
+                        btn_y,
+                        paste.left - 5.0,
+                        btn_y + btn_size,
+                    );
+                    (Some(pin), Some(paste), None, Some(clear), clear.left - 4.0)
+                } else {
+                    (Some(pin), Some(paste), None, None, paste.left - 6.0)
+                }
             } else {
-                None
+                (None, None, None, None, settings_btn.left - 6.0)
             };
-            let tr = clear.map(|r| r.left - 4.0).unwrap_or(paste.left - 6.0);
-            (Some(pin), Some(paste), clear, tr)
-        } else {
-            (None, None, None, settings_btn.left - 6.0)
-        };
 
         let title_rect = RectF::new(pad + 22.0, 0.0, title_right, HEADER_HEIGHT);
 
@@ -506,7 +515,7 @@ impl UiLayout {
             settings_btn,
             hide_btn,
             drop_zone: None,
-            undo_btn: None,
+            undo_btn: header_undo_btn,
             item_rows,
             scrollbar_track,
             scrollbar_thumb,
@@ -556,6 +565,11 @@ impl UiLayout {
         if let Some(clear) = self.clear_btn {
             if clear.contains(x, y) {
                 return HitZone::ClearButton;
+            }
+        }
+        if let Some(undo) = self.undo_btn {
+            if undo.contains(x, y) {
+                return HitZone::UndoButton;
             }
         }
         if self.header_rect.contains(x, y) {

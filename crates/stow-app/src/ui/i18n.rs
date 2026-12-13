@@ -53,9 +53,12 @@ pub struct Strings {
     pub unpinned_note: &'static str,
     pub ctx_open: &'static str,
     pub ctx_reveal: &'static str,
+    pub ctx_save_as: &'static str,
     pub ctx_copy_path: &'static str,
     pub ctx_copy_text: &'static str,
     pub ctx_remove: &'static str,
+    pub saved_to_disk: &'static str,
+    pub save_failed_note: &'static str,
     pub shake_active_note: &'static str,
     pub shake_paused_note: &'static str,
     pub startup_failed_note: &'static str,
@@ -64,6 +67,7 @@ pub struct Strings {
     pub action_compress: &'static str,
     pub action_to_pdf: &'static str,
     pub action_webp: &'static str,
+    pub action_png: &'static str,
     pub action_exif: &'static str,
     pub action_merge_pdf: &'static str,
     pub tip_paste: &'static str,
@@ -73,6 +77,7 @@ pub struct Strings {
     pub tip_back: &'static str,
     pub tip_hide: &'static str,
     pub tip_clear: &'static str,
+    pub tip_undo: &'static str,
 }
 
 impl Strings {
@@ -90,6 +95,7 @@ impl Strings {
             QuickAction::CompressImages => self.action_compress,
             QuickAction::ImagesToPdf => self.action_to_pdf,
             QuickAction::ConvertToWebp => self.action_webp,
+            QuickAction::ConvertToPng => self.action_png,
             QuickAction::StripExif => self.action_exif,
             QuickAction::MergePdfs => self.action_merge_pdf,
             QuickAction::CopyToClipboard => self.copy,
@@ -144,9 +150,12 @@ pub const EN: Strings = Strings {
     unpinned_note: "Capsule unpinned",
     ctx_open: "Open",
     ctx_reveal: "Show in Explorer",
+    ctx_save_as: "Save As…",
     ctx_copy_path: "Copy Path",
     ctx_copy_text: "Copy Text",
     ctx_remove: "Remove from Shelf",
+    saved_to_disk: "Saved to disk",
+    save_failed_note: "Failed to save file",
     shake_active_note: "Shake detection active",
     shake_paused_note: "Shake detection paused",
     startup_failed_note: "Startup registry update failed",
@@ -155,6 +164,7 @@ pub const EN: Strings = Strings {
     action_compress: "Compress",
     action_to_pdf: "→ PDF",
     action_webp: "WebP",
+    action_png: "→ PNG",
     action_exif: "Strip EXIF",
     action_merge_pdf: "Merge PDF",
     tip_paste: "Paste from clipboard",
@@ -164,6 +174,7 @@ pub const EN: Strings = Strings {
     tip_back: "Back to shelf",
     tip_hide: "Hide to tray",
     tip_clear: "Clear shelf",
+    tip_undo: "Undo last action",
 };
 
 pub const FR: Strings = Strings {
@@ -213,9 +224,12 @@ pub const FR: Strings = Strings {
     unpinned_note: "Capsule désépinglée",
     ctx_open: "Ouvrir",
     ctx_reveal: "Afficher dans l'Explorateur",
+    ctx_save_as: "Enregistrer sous…",
     ctx_copy_path: "Copier le chemin",
     ctx_copy_text: "Copier le texte",
     ctx_remove: "Retirer de l'étagère",
+    saved_to_disk: "Fichier enregistré",
+    save_failed_note: "Échec de l'enregistrement",
     shake_active_note: "Détection de secousse active",
     shake_paused_note: "Détection de secousse en pause",
     startup_failed_note: "Échec de mise à jour du démarrage",
@@ -224,6 +238,7 @@ pub const FR: Strings = Strings {
     action_compress: "Compresser",
     action_to_pdf: "→ PDF",
     action_webp: "WebP",
+    action_png: "→ PNG",
     action_exif: "Sans EXIF",
     action_merge_pdf: "Fusion PDF",
     tip_paste: "Coller du presse-papiers",
@@ -233,6 +248,7 @@ pub const FR: Strings = Strings {
     tip_back: "Retour à l'étagère",
     tip_hide: "Masquer dans le tray",
     tip_clear: "Vider l'étagère",
+    tip_undo: "Annuler la dernière action",
 };
 
 /// Resolves the active localized string table from user preference + OS locale.

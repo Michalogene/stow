@@ -4,6 +4,17 @@ All notable changes to **Stow** are documented in this file.
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- **Universal Undo for Quick Actions:** Every local transformation (`ZIP`, `Compress`, `→ PDF`, `WebP`, `→ PNG`, `Strip EXIF`, `Merge PDF`) snapshots the previous shelf so an accented **Undo / Annuler** button in the header lets you restore your original items in 1 click.
+- **Native "Save As…" Context Action:** Right-click any staged file, temporary capture (`Win+Shift+S`), generated archive/PDF, or text snippet and save it directly anywhere on disk via the native Windows Save As dialog.
+- **Total Stack Size & Compression Savings:** The primary `Drag stack (N · X.X MB) →` button displays the total stack size, and `Compress` / `ZIP` toasts report exact size savings (e.g. `4.2 MB → 510 KB (-88%)`).
+- **Contextual WebP → PNG Conversion:** Staging a `.webp` image automatically offers a 1-click `→ PNG` conversion right on the shelf.
+
+### Fixed
+- Restored clean UTF-8 typography (`·`, `–`, `→`) across all DirectWrite UI strings in `renderer.rs`.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
@@ -30,5 +41,6 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - **Ultra-Low Footprint:** ~1.95 MB single binary, zero per-frame Direct2D brush allocations, 0% idle CPU, and ~0.42 MB RAM when hidden in the System Tray via automatic GPU swapchain/texture release and working-set trimming.
 - **Distribution & Packaging:** GitHub Actions CI & Release workflows (x64 + ARM64 portable archives + `SHA256SUMS.txt`) and ready-to-use Winget & Scoop manifest templates under `packaging/`.
 
+[0.2.0]: https://github.com/Michalogene/stow/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Michalogene/stow/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Michalogene/stow/releases/tag/v0.1.0

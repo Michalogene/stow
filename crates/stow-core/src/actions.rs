@@ -11,6 +11,8 @@ pub enum QuickAction {
     ImagesToPdf,
     /// Batch convert image items to WebP format.
     ConvertToWebp,
+    /// Batch convert WebP image items to PNG format.
+    ConvertToPng,
     /// Strip EXIF / GPS / XMP metadata from image items.
     StripExif,
     /// Merge 2 or more PDF documents into a single PDF.
@@ -26,6 +28,7 @@ impl QuickAction {
             Self::CompressImages => "Compress images",
             Self::ImagesToPdf => "Images to PDF",
             Self::ConvertToWebp => "Convert to WebP",
+            Self::ConvertToPng => "Convert to PNG",
             Self::StripExif => "Strip EXIF",
             Self::MergePdfs => "Merge PDFs",
             Self::CopyToClipboard => "Copy",
@@ -42,6 +45,13 @@ pub fn available_actions(items: &[ShelfItem]) -> Vec<QuickAction> {
     let mut actions = Vec::new();
     let has_fs_items = items.iter().any(|i| i.path.is_some());
     let image_count = items.iter().filter(|i| i.kind == ItemKind::Image).count();
+    let has_webp = items.iter().any(|i| {
+        i.path
+            .as_deref()
+            .and_then(|p| p.extension())
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("webp"))
+    });
     let pdf_count = items.iter().filter(|i| i.kind == ItemKind::Pdf).count();
 
     if has_fs_items {
@@ -50,7 +60,11 @@ pub fn available_actions(items: &[ShelfItem]) -> Vec<QuickAction> {
     if image_count >= 1 {
         actions.push(QuickAction::CompressImages);
         actions.push(QuickAction::ImagesToPdf);
-        actions.push(QuickAction::ConvertToWebp);
+        if has_webp {
+            actions.push(QuickAction::ConvertToPng);
+        } else {
+            actions.push(QuickAction::ConvertToWebp);
+        }
         actions.push(QuickAction::StripExif);
     }
     if pdf_count >= 2 {

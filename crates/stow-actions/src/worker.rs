@@ -4,7 +4,7 @@
 use crate::compress_action::compress_images;
 use crate::exif_action::strip_metadata_batch;
 use crate::pdf_action::{images_to_pdf, merge_pdfs};
-use crate::webp_action::convert_images_to_webp;
+use crate::webp_action::{convert_images_to_png, convert_images_to_webp};
 use crate::zip_action::compress_to_zip;
 use crate::ActionError;
 use std::collections::VecDeque;
@@ -222,6 +222,16 @@ pub fn execute_action(
                 "Converted 1 image to WebP".to_owned()
             } else {
                 format!("Converted {count} images to WebP")
+            };
+            Ok((outputs, summary))
+        }
+        QuickAction::ConvertToPng => {
+            let outputs = convert_images_to_png(paths, output_dir)?;
+            let count = outputs.len();
+            let summary = if count == 1 {
+                "Converted 1 image to PNG".to_owned()
+            } else {
+                format!("Converted {count} images to PNG")
             };
             Ok((outputs, summary))
         }

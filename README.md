@@ -37,7 +37,7 @@ Drag files, folders, images, or text snippets from any app, **shake your mouse w
 ### Option 1 — Portable Download (Recommended)
 
 1. Open the [**Latest Release**](https://github.com/Michalogene/stow/releases/latest) on GitHub.
-2. Download **`stow.exe`** (standalone portable Windows x64 binary, ~1.95 MB) or the portable archive (**`stow-v0.1.0-windows-x86_64.zip`** / **`stow-v0.1.0-windows-aarch64.zip`**).
+2. Download **`stow.exe`** (standalone portable Windows x64 binary, ~2.0 MB) or the portable archive (**`stow-v0.2.0-windows-x86_64.zip`** / **`stow-v0.2.0-windows-aarch64.zip`**).
 3. Double-click **`stow.exe`** — no installer, no admin privileges, no WebView2 or runtime dependencies.
 4. *(Optional)* Click the gear icon (**⚙**) inside the capsule and toggle **Launch at Windows startup**.
 
@@ -55,7 +55,7 @@ Ready-to-submit manifest templates for **Winget** and **Scoop** are included in 
 - **Zero Focus Theft:** `WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_TOOLWINDOW` + `MA_NOACTIVATE` guarantees Stow never steals focus from your active app, editor, game, or browser.
 - **Real Bidirectional OLE Drag-and-Drop:** Full COM `IDropTarget` + `IDropTargetHelper` for drag-in (multi-drive `CF_HDROP`, virtual browser drops via `FILEDESCRIPTORW`/`FILECONTENTS`, bitmaps, Unicode text) and real `IDataObject` + `IDropSource` + `IDragSourceHelper` + `DoDragDrop` for drag-out with native thumbnail drag ghosts.
 - **One-Click Clipboard Paste:** Paste staged files, `Win+Shift+S` / clipboard screenshots, or text snippets straight onto the shelf via the header Paste button.
-- **Card Management & Organization:** Drag cards via the `⋮⋮` handle to reorder your stack, **double-click** a card to open it, **right-click** for a native context menu (Open, Reveal in Explorer, Copy path/text, Remove), automatically flag **missing files** removed on disk, and recover accidentally cleared stacks with **Undo Clear**.
+- **Card Management & Organization:** Drag cards via the `⋮⋮` handle to reorder your stack, **double-click** a card to open it, **right-click** for a native context menu (Open, Reveal in Explorer, **Save As…**, Copy path/text, Remove), automatically flag **missing files** removed on disk, and recover in 1 click with **Undo** after clearing or running any quick action.
 - **Pin & Edge Tuck:** Pin the capsule so it stays visible while you work across apps, or snap/tuck it cleanly onto the left or right screen edge as a slim floating handle tab that expands on hover/drop.
 - **Non-Blocking Shake-to-Summon:** Asynchronous Raw Input (`RIDEV_INPUTSINK`) with calibrated **Gentle / Balanced / Strict** sensitivity presets, Precision Touchpad support, zero `WH_MOUSE_LL` hook stutter, and automatic suppression during fullscreen or borderless games.
 - **Free Global Shortcut Recorder:** Record any custom global key combination live inside Settings (plus 1-click preset cycling if a shortcut conflicts with another app).
@@ -92,7 +92,7 @@ Ready-to-submit manifest templates for **Winget** and **Scoop** are included in 
 | **ZIP** | Any staged file or folder | Pure-Rust deflate archive (`zip`) |
 | **Compress** | 1+ staged images | Local image optimization & resize (`image`) |
 | **→ PDF** | 1+ staged images | Converts 1+ images into a multi-page PDF (`image` + `lopdf`) |
-| **WebP** | 1+ staged images | Batch WebP conversion (`image`) |
+| **WebP / → PNG** | 1+ staged images (shows `→ PNG` for `.webp` files) | Batch WebP / PNG conversion (`image`) |
 | **Strip EXIF** | 1+ staged images | Lossless JPEG/PNG/WebP metadata removal (`img-parts`) |
 | **Merge PDF** | 2+ staged PDFs | Offline multi-document PDF merge (`lopdf`) |
 | **Copy** | Any staged items | Copies file paths or text snippets to the Windows clipboard |

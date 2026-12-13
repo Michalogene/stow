@@ -694,10 +694,10 @@ impl D2dRenderer {
                     if frame.config.shake_enabled {
                         "Stow".to_owned()
                     } else {
-                        format!("Stow Â· {}", s.paused_suffix)
+                        format!("Stow · {}", s.paused_suffix)
                     }
                 } else {
-                    format!("Stow Â· {}", frame.items.len())
+                    format!("Stow · {}", frame.items.len())
                 }
             }
         };
@@ -714,8 +714,41 @@ impl D2dRenderer {
             );
         }
 
-        // Optional Clear button
-        if let Some(clear_rc) = layout.clear_btn {
+        // Optional Clear button or accented Undo button (after a quick action)
+        if let Some(undo_rc) = layout
+            .undo_btn
+            .filter(|r| r.bottom <= layout.header_rect.bottom)
+        {
+            let zone = HitZone::UndoButton;
+            let bg = if frame.pressed == zone {
+                palette.icon_btn_pressed
+            } else if frame.hovered == zone {
+                palette.icon_btn_active
+            } else {
+                palette.pill_bg
+            };
+            let border = if frame.hovered == zone {
+                palette.border_drag_hover
+            } else {
+                palette.pill_border
+            };
+            let fmt_meta = self.styles.meta_center.clone();
+            // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
+            unsafe {
+                set_color(brush, bg);
+                rt.FillRoundedRectangle(&rounded(undo_rc, 6.0), brush);
+                set_color(brush, border);
+                rt.DrawRoundedRectangle(&rounded(undo_rc.inset(0.5, 0.5), 5.5), brush, 1.0, None);
+                self.draw_text_cached(
+                    rt,
+                    brush,
+                    s.undo_clear,
+                    &fmt_meta,
+                    undo_rc,
+                    palette.brand_active,
+                );
+            }
+        } else if let Some(clear_rc) = layout.clear_btn {
             let zone = HitZone::ClearButton;
             if let Some(color) = button_bg(zone, frame.hovered, frame.pressed, palette) {
                 // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
@@ -1283,7 +1316,7 @@ impl D2dRenderer {
             let start = layout.scroll_offset + 1;
             let end = (layout.scroll_offset + layout.item_rows.len()).min(frame.items.len());
             let msg = format!(
-                "{start}â€“{end} {} {} Â· {}",
+                "{start}–{end} {} {} · {}",
                 s.scroll_hint_of,
                 frame.items.len(),
                 s.scroll_hint_wheel
@@ -1446,7 +1479,17 @@ impl D2dRenderer {
                     self.draw_text_cached(rt, brush, note, &fmt_title, text_rc, palette.accent_fg);
                 }
             } else {
-                let drag_label = format!("{} ({}) â†’", s.drag_stack_prefix, frame.items.len());
+                let total_bytes: u64 = frame.items.iter().map(|i| i.byte_size).sum();
+                let drag_label = if total_bytes > 0 {
+                    format!(
+                        "{} ({} · {}) →",
+                        s.drag_stack_prefix,
+                        frame.items.len(),
+                        format_byte_size(total_bytes)
+                    )
+                } else {
+                    format!("{} ({}) →", s.drag_stack_prefix, frame.items.len())
+                };
                 let text_rc = drag_rc.inset(12.0, 0.0);
                 // SAFETY: Valid Direct2D/DirectWrite COM interfaces on the UI STA thread.
                 unsafe {
@@ -2198,7 +2241,7 @@ impl D2dRenderer {
                         stroke,
                     );
                 }
-                QuickAction::ConvertToWebp => {
+                QuickAction::ConvertToWebp | QuickAction::ConvertToPng => {
                     rt.DrawRoundedRectangle(
                         &rounded(RectF::new(cx - 4.8, cy - 4.0, cx + 4.8, cy + 4.0), 1.5),
                         brush,
@@ -2437,6 +2480,13 @@ impl D2dRenderer {
             HitZone::HideButton => (layout.hide_btn, s.tip_hide),
             HitZone::ClearButton => match layout.clear_btn {
                 Some(rc) => (rc, s.tip_clear),
+                None => return,
+            },
+            HitZone::UndoButton => match layout
+                .undo_btn
+                .filter(|r| r.bottom <= layout.header_rect.bottom)
+            {
+                Some(rc) => (rc, s.tip_undo),
                 None => return,
             },
             _ => return,
@@ -2825,11 +2875,11 @@ fn item_subtitle(item: &ShelfItem, s: &Strings) -> String {
                 .as_deref()
                 .map(|t| t.chars().count())
                 .unwrap_or(0);
-            format!("{kind_label} Â· {chars} {}", s.chars_unit)
+            format!("{kind_label} · {chars} {}", s.chars_unit)
         }
         _ => {
             if item.byte_size > 0 {
-                format!("{kind_label} Â· {}", format_byte_size(item.byte_size))
+                format!("{kind_label} · {}", format_byte_size(item.byte_size))
             } else {
                 kind_label.to_owned()
             }
@@ -2837,7 +2887,7 @@ fn item_subtitle(item: &ShelfItem, s: &Strings) -> String {
     };
 
     if item.is_temp {
-        format!("{base} Â· {}", s.temp_tag)
+        format!("{base} · {}", s.temp_tag)
     } else {
         base
     }

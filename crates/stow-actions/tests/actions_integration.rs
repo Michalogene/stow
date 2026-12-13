@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 use stow_actions::compress_action::compress_images;
 use stow_actions::exif_action::strip_metadata_batch;
 use stow_actions::pdf_action::{images_to_pdf, merge_pdfs};
-use stow_actions::webp_action::convert_images_to_webp;
+use stow_actions::webp_action::{convert_images_to_png, convert_images_to_webp};
 use stow_actions::worker::{ActionEvent, ActionWorker};
 use stow_actions::zip_action::compress_to_zip;
 use stow_actions::ActionError;
@@ -461,4 +461,23 @@ fn images_to_pdf_combines_multiple_images_into_valid_multipage_pdf() {
 
     let loaded = Document::load(&pdf_path).expect("generated PDF parses cleanly with lopdf");
     assert_eq!(loaded.get_pages().len(), 2);
+}
+
+#[test]
+fn webp_to_png_converts_staged_webp_to_valid_png() {
+    let ws = TempWorkspace::new_system().unwrap();
+    let src_dir = ws.session_dir().join("src");
+    let out_dir = ws.session_dir().join("out");
+    std::fs::create_dir_all(&src_dir).unwrap();
+
+    let webp_path = src_dir.join("sticker.webp");
+    make_rgba_image(32, 32)
+        .save_with_format(&webp_path, ImageFormat::WebP)
+        .unwrap();
+
+    let outputs = convert_images_to_png(&[webp_path], &out_dir).expect("convert_images_to_png");
+    assert_eq!(outputs.len(), 1);
+    assert_eq!(outputs[0].extension().and_then(|e| e.to_str()), Some("png"));
+    let decoded = image::open(&outputs[0]).expect("PNG decodes cleanly");
+    assert_eq!((decoded.width(), decoded.height()), (32, 32));
 }

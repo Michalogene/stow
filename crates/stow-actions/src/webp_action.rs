@@ -49,3 +49,40 @@ pub fn convert_images_to_webp(
 
     Ok(outputs)
 }
+
+/// Converts all eligible image files in `paths` into `.png` files inside `output_dir`.
+pub fn convert_images_to_png(
+    paths: &[PathBuf],
+    output_dir: &Path,
+) -> Result<Vec<PathBuf>, ActionError> {
+    let eligible: Vec<&PathBuf> = paths
+        .iter()
+        .filter(|p| p.is_file() && ShelfItem::classify_path(p) == ItemKind::Image)
+        .collect();
+
+    if eligible.is_empty() {
+        return Err(ActionError::NoEligibleItems);
+    }
+
+    let mut outputs = Vec::with_capacity(eligible.len());
+
+    for src in eligible {
+        let decoded = ImageReader::open(src)?
+            .with_guessed_format()?
+            .decode()
+            .map_err(|e| ActionError::Failed(format!("Failed to decode {}: {e}", src.display())))?;
+
+        let stem = src.file_stem().and_then(|s| s.to_str()).unwrap_or("image");
+        let out_path = unique_output_path(output_dir, stem, "png")?;
+
+        decoded
+            .save_with_format(&out_path, ImageFormat::Png)
+            .map_err(|e| {
+                ActionError::Failed(format!("Failed to encode PNG {}: {e}", out_path.display()))
+            })?;
+
+        outputs.push(out_path);
+    }
+
+    Ok(outputs)
+}

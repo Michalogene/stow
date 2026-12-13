@@ -2,12 +2,17 @@
 //! Windows Explorer, per-item context menu, and Windows UI language detection.
 
 use crate::traits::PlatformError;
-use std::os::windows::ffi::OsStrExt;
-use std::path::Path;
+use std::ffi::OsString;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
+use std::path::{Path, PathBuf};
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
+use windows::Win32::Foundation::{ERROR_CANCELLED, HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
-use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER};
+use windows::Win32::UI::Shell::{
+    FileSaveDialog, IFileSaveDialog, ShellExecuteW, FOS_FORCEFILESYSTEM, FOS_OVERWRITEPROMPT,
+    SIGDN_FILESYSPATH,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, DestroyMenu, GetCursorPos, PostMessageW, SetForegroundWindow,
     TrackPopupMenuEx, MF_ENABLED, MF_GRAYED, MF_SEPARATOR, MF_STRING, SW_SHOWNORMAL, TPM_NONOTIFY,
@@ -16,14 +21,16 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 const ID_ITEM_OPEN: usize = 2001;
 const ID_ITEM_REVEAL: usize = 2002;
-const ID_ITEM_COPY: usize = 2003;
-const ID_ITEM_REMOVE: usize = 2004;
+const ID_ITEM_SAVE_AS: usize = 2003;
+const ID_ITEM_COPY: usize = 2004;
+const ID_ITEM_REMOVE: usize = 2005;
 
 /// Actions available from a shelf item's right-click context menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ItemContextAction {
     Open,
     RevealInExplorer,
+    SaveAs,
     Copy,
     Remove,
 }
@@ -33,6 +40,7 @@ pub enum ItemContextAction {
 pub struct ItemContextLabels<'a> {
     pub open: &'a str,
     pub reveal: &'a str,
+    pub save_as: &'a str,
     pub copy: &'a str,
     pub remove: &'a str,
 }
@@ -100,6 +108,7 @@ pub fn show_item_context_menu(
 ) -> Option<ItemContextAction> {
     let open_w = to_wide_str(labels.open);
     let reveal_w = to_wide_str(labels.reveal);
+    let save_as_w = to_wide_str(labels.save_as);
     let copy_w = to_wide_str(labels.copy);
     let remove_w = to_wide_str(labels.remove);
 
@@ -116,6 +125,15 @@ pub fn show_item_context_menu(
                 };
             let _ = AppendMenuW(hmenu, fs_flags, ID_ITEM_OPEN, PCWSTR(open_w.as_ptr()));
             let _ = AppendMenuW(hmenu, fs_flags, ID_ITEM_REVEAL, PCWSTR(reveal_w.as_ptr()));
+            let _ = AppendMenuW(hmenu, fs_flags, ID_ITEM_SAVE_AS, PCWSTR(save_as_w.as_ptr()));
+            let _ = AppendMenuW(hmenu, MF_SEPARATOR, 0, PCWSTR::null());
+        } else {
+            let _ = AppendMenuW(
+                hmenu,
+                MF_STRING,
+                ID_ITEM_SAVE_AS,
+                PCWSTR(save_as_w.as_ptr()),
+            );
             let _ = AppendMenuW(hmenu, MF_SEPARATOR, 0, PCWSTR::null());
         }
 
@@ -141,10 +159,55 @@ pub fn show_item_context_menu(
         match chosen.0 as usize {
             ID_ITEM_OPEN => Some(ItemContextAction::Open),
             ID_ITEM_REVEAL => Some(ItemContextAction::RevealInExplorer),
+            ID_ITEM_SAVE_AS => Some(ItemContextAction::SaveAs),
             ID_ITEM_COPY => Some(ItemContextAction::Copy),
             ID_ITEM_REMOVE => Some(ItemContextAction::Remove),
             _ => None,
         }
+    }
+}
+
+/// Opens the native Windows Save As dialog pre-populated with `default_name`.
+/// Returns `Ok(None)` if the user cancelled the dialog.
+pub fn show_save_as_dialog(
+    hwnd: HWND,
+    default_name: &str,
+) -> Result<Option<PathBuf>, PlatformError> {
+    let name_w = to_wide_str(default_name);
+    // SAFETY: STA COM is initialized on the UI thread; standard `IFileSaveDialog` lifecycle.
+    unsafe {
+        let dialog: IFileSaveDialog = CoCreateInstance(&FileSaveDialog, None, CLSCTX_INPROC_SERVER)
+            .map_err(|e| PlatformError::Os(format!("FileSaveDialog create failed: {e}")))?;
+
+        let opts = dialog.GetOptions().unwrap_or_default();
+        let _ = dialog.SetOptions(opts | FOS_FORCEFILESYSTEM | FOS_OVERWRITEPROMPT);
+        let _ = dialog.SetFileName(PCWSTR(name_w.as_ptr()));
+
+        match dialog.Show(hwnd) {
+            Ok(()) => {}
+            Err(err) if err.code() == ERROR_CANCELLED.to_hresult() => return Ok(None),
+            Err(err) => {
+                return Err(PlatformError::Os(format!(
+                    "FileSaveDialog show failed: {err}"
+                )));
+            }
+        }
+
+        let item = dialog
+            .GetResult()
+            .map_err(|e| PlatformError::Os(format!("FileSaveDialog GetResult failed: {e}")))?;
+        let raw_ptr = item
+            .GetDisplayName(SIGDN_FILESYSPATH)
+            .map_err(|e| PlatformError::Os(format!("GetDisplayName failed: {e}")))?;
+
+        let mut len = 0usize;
+        while *raw_ptr.0.add(len) != 0 {
+            len += 1;
+        }
+        let slice = std::slice::from_raw_parts(raw_ptr.0, len);
+        let path = PathBuf::from(OsString::from_wide(slice));
+        CoTaskMemFree(Some(raw_ptr.0 as *const std::ffi::c_void));
+        Ok(Some(path))
     }
 }
 
