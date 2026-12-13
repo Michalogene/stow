@@ -23,7 +23,7 @@
     <a href="#privacy--security">Privacy</a>
   </p>
 
-  <img src="assets/stow-preview.svg" alt="Stow floating glass capsule preview" width="760" />
+  <img src="assets/stow-preview.png" alt="Stow v0.2.0 native Windows 11 floating glass capsule" width="760" />
 </div>
 
 ---
